@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Tenor+Sans&family=Great+Vibes&display=swap">
+<script src="event-kit-data.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<style>
+body{margin:0;background:#EDEBE7;color:#141311;font-family:Jost,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#856C3B;text-decoration:none}a:hover{color:#B69141}
+input,select,textarea{font-family:Jost,sans-serif;font-size:13.5px;color:#141311;background:#fff;border:1px solid #cfcbc3;padding:9px 11px;width:100%;box-sizing:border-box;border-radius:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #B69141;outline-offset:-1px}
+textarea{resize:vertical;line-height:1.5}
+input[type=checkbox]{width:16px;height:16px;accent-color:#856C3B;padding:0}
+input[type=range]{padding:0;border:none;background:transparent;accent-color:#856C3B}
+label{display:block;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:#856C3B;font-weight:500;margin:0 0 5px}
+</style>
+</helmet>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="goldGlint" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#96762F"></stop><stop offset="30%" stop-color="#B69141"></stop><stop offset="50%" stop-color="#F6E3A6"></stop><stop offset="70%" stop-color="#B69141"></stop><stop offset="100%" stop-color="#96762F"></stop></linearGradient></defs></svg>
+
+<div style="display:flex;align-items:flex-start;min-height:100vh;flex-wrap:wrap">
+
+<!-- ================= SIDEBAR ================= -->
+<div style="width:304px;flex-shrink:0;position:sticky;top:0;max-height:100vh;overflow-y:auto;background:#141311;color:#fff;padding:26px 22px 18px;box-sizing:border-box;display:flex;flex-direction:column;gap:0;min-height:100vh" data-screen-label="Sidebar">
+  <img src="uploads/Serotonin_Logo_Linear.png" alt="Serotonin" style="height:38px;display:block;align-self:flex-start;filter:invert(1) hue-rotate(180deg)">
+  <div style="font-family:'Tenor Sans',serif;font-size:19px;letter-spacing:.14em;text-transform:uppercase;margin-top:16px;background:linear-gradient(105deg,#BE9A52 0%,#DFBA6C 28%,#FBEFC3 50%,#DFBA6C 64%,#B08A45 100%);-webkit-background-clip:text;background-clip:text;color:transparent">In-Center Event Kit</div>
+  <div style="font-size:11px;color:rgba(255,255,255,.55);margin-top:4px">20 formats · every asset merged for your center</div>
+
+  <div style="margin-top:22px"><label style="color:#DFBA6C">Your center</label>
+    <select value="{{ centerId }}" onChange="{{ selectCenter }}" style="background:#232019;color:#fff;border-color:#4a443a">
+      <option value="">Choose your center…</option>
+      <sc-for list="{{ locs }}" as="l" hint-placeholder-count="3"><option value="{{ l.id }}">{{ l.name }}</option></sc-for>
+    </select>
+  </div>
+  <div style="margin-top:12px"><label style="color:#DFBA6C">Event format</label>
+    <select value="{{ evId }}" onChange="{{ selectEvent }}" style="background:#232019;color:#fff;border-color:#4a443a">
+      <option value="">Browse the gallery below…</option>
+      <sc-for list="{{ evOptions }}" as="o" hint-placeholder-count="4"><option value="{{ o.id }}" disabled="{{ o.dis }}">{{ o.label }}</option></sc-for>
+    </select>
+  </div>
+
+  <div style="margin-top:22px;border-top:1px solid rgba(255,255,255,.14);padding-top:14px;display:flex;flex-direction:column;gap:2px">
+    <sc-for list="{{ navItems }}" as="n" hint-placeholder-count="10">
+      <a href="{{ n.href }}" style="display:flex;gap:10px;align-items:baseline;padding:6px 8px;color:rgba(255,255,255,.82);font-size:13px" style-hover="background:rgba(223,186,108,.12);color:#fff"><span style="font-size:10px;color:#B69141;letter-spacing:.1em">{{ n.no }}</span>{{ n.label }}</a>
+    </sc-for>
+  </div>
+
+  <div style="margin-top:auto;padding-top:18px;font-size:10.5px;color:rgba(255,255,255,.45);line-height:1.55">Your edits stay on this device. Templates, offers and layouts are corporate-approved — your date, prices and photos are yours to set.<br><br><span style="letter-spacing:.14em;text-transform:uppercase">{{ version }}</span></div>
+</div>
+
+<!-- ================= MAIN ================= -->
+<div style="flex:1;min-width:320px;padding:0 34px 80px;box-sizing:border-box">
+
+<!-- ===== 00 · GALLERY ===== -->
+<div id="sec-00" data-screen-label="00 Pick your event" style="padding-top:30px">
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:18px;border-bottom:2px solid #141311;padding-bottom:12px;flex-wrap:wrap">
+    <div>
+      <div style="font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:#856C3B;font-weight:500">00 · Pick your event</div>
+      <div style="font-family:'Tenor Sans',serif;font-size:27px;letter-spacing:.12em;text-transform:uppercase;margin-top:6px">What event are you running{{ galleryLocSuffix }}</div>
+    </div>
+    <div style="font-size:12.5px;color:#6b665e;max-width:400px;line-height:1.5">Twelve to twenty times a year. Pick the format — the playbook offers, copy and calendar load with it.</div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px;margin-top:18px">
+    <sc-for list="{{ gallery }}" as="g" hint-placeholder-count="8">
+      <div onClick="{{ pickCard }}" data-v="{{ g.id }}" style="background:#fff;border:{{ g.borderW }} solid {{ g.border }};cursor:pointer;display:flex;flex-direction:column;filter:{{ g.dim }};opacity:{{ g.op }};transition:filter .25s,opacity .25s" style-hover="box-shadow:0 4px 16px rgba(0,0,0,.16);filter:none;opacity:1">
+        <div style="height:104px;background-image:{{ g.thumb }};background-size:cover;background-position:center 28%;position:relative"><div style="position:absolute;inset:auto 0 0 0;height:5px;background:linear-gradient(90deg,#000 0%,#856C3B 55%,#B69141 100%)"></div></div>
+        <div style="padding:11px 13px 13px;flex:1;display:flex;flex-direction:column;pointer-events:none">
+          <div style="font-family:'Tenor Sans',serif;font-size:14.5px;letter-spacing:.08em;text-transform:uppercase;line-height:1.25">{{ g.name }}</div>
+          <div style="font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#856C3B;margin-top:4px">{{ g.month }}</div>
+          <div style="font-size:11.5px;color:#6b665e;margin-top:6px;line-height:1.45;flex:1">{{ g.hook }}</div>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+
+<sc-if value="{{ hasEvent }}" hint-placeholder-val="{{ false }}">
+
+<!-- ===== 01 · START HERE ===== -->
+<div id="sec-01" data-screen-label="01 Start here" style="margin-top:56px">
+  <div style="border-bottom:2px solid #141311;padding-bottom:12px">
+    <div style="font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:#856C3B;font-weight:500">01 · Start here</div>
+    <div style="font-family:'Tenor Sans',serif;font-size:27px;letter-spacing:.12em;text-transform:uppercase;margin-top:6px">{{ ev.name }} — set it up once</div>
+    <div style="font-size:12.5px;color:#6b665e;margin-top:6px;max-width:720px;line-height:1.5">Everything below is a merge field — change it and every flyer, email, text and caption re-renders live. Offers arrive pre-filled from the playbook; <b style="color:#141311">the unedited version is already correct.</b></div>
+  </div>
+
+  <div style="display:flex;gap:22px;margin-top:20px;flex-wrap:wrap;align-items:flex-start">
+    <div style="flex:1.1;min-width:290px;background:#fff;border:1px solid rgba(0,0,0,.14);padding:18px 20px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#856C3B;font-weight:600">Center profile</div><span style="font-size:10.5px;color:#6b665e">set once · remembered on this device</span></div>
+      <sc-if value="{{ hasCenter }}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:14px;font-size:13px">
+          <div style="grid-column:1/-1"><label>Center</label><div style="font-weight:600">{{ pf.displayName }}</div></div>
+          <div><label>Street address</label>{{ pf.address }}</div>
+          <div><label>City, State ZIP</label>{{ pf.cityStateZip }}</div>
+          <div><label>Phone</label>{{ pf.phone }}</div>
+          <div><label>Instagram</label>@{{ pf.instagram }}</div>
+          <div><label>Center email</label>{{ pf.email }}</div>
+          <div><label>Booking URL</label><span style="font-size:12px">{{ pf.bookingUrl }}</span></div>
+        </div>
+        <div style="font-size:11px;color:#6b665e;margin-top:12px;border-top:1px solid rgba(0,0,0,.1);padding-top:9px">Corporate-owned so every printed piece gets it right. Wrong info? Flag it to corporate. <a href="#sec-00" onClick="{{ clearCenter }}" style="font-weight:600">Not your center? Switch</a></div>
+      </sc-if>
+      <sc-if value="{{ noCenter }}" hint-placeholder-val="{{ true }}"><div style="margin-top:14px;font-size:13px;color:#6b665e;background:#F6EDDC;padding:12px 14px">Pick your center in the sidebar — nothing merges until you do.</div></sc-if>
+    </div>
+
+    <div style="flex:1.4;min-width:320px;display:flex;flex-direction:column;gap:16px">
+      <div style="background:#fff;border:1px solid rgba(0,0,0,.14);padding:18px 20px">
+        <div style="font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#856C3B;font-weight:600">This event</div>
+        <div style="margin-top:14px"><label>Name of this event — this is what prints</label>
+          <input value="{{ f.runName }}" onInput="{{ onField }}" data-k="runName" placeholder="{{ ev.formatName }}">
+          <div style="font-size:11px;color:#6b665e;margin-top:5px">Rename it for the season — leave as-is to run the standard version.</div>
+          <sc-if value="{{ hasChips }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+            <sc-for list="{{ chips }}" as="c" hint-placeholder-count="3"><button onClick="{{ onChip }}" data-v="{{ c }}" style="border:1px solid #B69141;background:#fff;color:#856C3B;font-family:Jost,sans-serif;font-size:11.5px;padding:4px 10px;cursor:pointer" style-hover="background:#F6EDDC">{{ c }}</button></sc-for>
+          </div></sc-if>
+        </div>
+        <div style="margin-top:14px"><div style="display:flex;justify-content:space-between"><label>Tagline — the small line above the event name</label><button onClick="{{ resetOffer }}" data-k="kick" style="border:none;background:none;color:#856C3B;font-size:11px;cursor:pointer;font-family:Jost,sans-serif">↺ Reset to playbook</button></div>
+          <input value="{{ f.kick }}" onInput="{{ onField }}" data-k="kick">
+          <div style="font-size:11px;color:#6b665e;margin-top:5px">Prints on every piece — sign, flyer, social, email header and the Facebook cover.</div>
+        </div>
+        <div style="margin-top:14px"><div style="display:flex;justify-content:space-between"><label>One-line hook — sells the evening in a sentence</label><button onClick="{{ resetOffer }}" data-k="hook" style="border:none;background:none;color:#856C3B;font-size:11px;cursor:pointer;font-family:Jost,sans-serif">↺ Reset to playbook</button></div>
+          <input value="{{ f.hook }}" onInput="{{ onField }}" data-k="hook">
+          <div style="font-size:11px;color:#6b665e;margin-top:5px">Prints under the event name on the flyer and social posts, and opens the emails.</div>
+        </div>
+        <div style="margin-top:14px"><div style="display:flex;justify-content:space-between"><label>Event details — what to expect</label><button onClick="{{ resetOffer }}" data-k="desc" style="border:none;background:none;color:#856C3B;font-size:11px;cursor:pointer;font-family:Jost,sans-serif">↺ Reset to playbook</button></div>
+          <textarea rows="3" value="{{ f.desc }}" onInput="{{ onField }}" data-k="desc"></textarea>
+          <div style="font-size:11px;color:#6b665e;margin-top:5px">Food and drinks, demos, what to bring, dress — this prints on the flyer and lands in the emails and Facebook event.</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;margin-top:14px">
+          <div><label>Event date</label><input type="date" value="{{ f.date }}" onInput="{{ onField }}" data-k="date"></div>
+          <div><label>Start</label><input type="time" value="{{ f.start }}" onInput="{{ onField }}" data-k="start"></div>
+          <div><label>End</label><input type="time" value="{{ f.end }}" onInput="{{ onField }}" data-k="end"></div>
+        </div>
+        <sc-if value="{{ dateWarn }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#8a3419;background:#F7E8E2;padding:8px 11px;margin-top:10px">The playbook calls for 6–8 weeks of lead time. Your calendar will start compressed.</div></sc-if>
+        <div style="display:flex;gap:16px;align-items:center;margin-top:14px;flex-wrap:wrap">
+          <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;font-size:12px;letter-spacing:.14em"><input type="checkbox" checked="{{ f.partner }}" onChange="{{ onField }}" data-k="partner" style="width:16px">Partnership event</label>
+          <sc-if value="{{ f.partner }}" hint-placeholder-val="{{ false }}"><input value="{{ f.partnerName }}" onInput="{{ onField }}" data-k="partnerName" placeholder="Partner name(s) — separate with commas" style="flex:1;min-width:200px;width:auto"></sc-if>
+        </div>
+        <sc-if value="{{ f.partner }}" hint-placeholder-val="{{ false }}"><div style="font-size:10.5px;color:#6b665e;margin-top:6px">The Print Shop has an option to add the partner logos to printed materials.</div></sc-if>
+        <div style="margin-top:12px"><label>Charitable partner (optional)</label><input value="{{ f.charity }}" onInput="{{ onField }}" data-k="charity" placeholder="Adds a give-back line to email, social & form"></div>
+      </div>
+
+      <div style="background:#fff;border:1px solid rgba(0,0,0,.14);padding:18px 20px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#856C3B;font-weight:600">Offers &amp; prizes</div><span style="font-size:10.5px;color:#6b665e">pre-filled from the playbook</span></div>
+        <div style="font-size:11px;color:#6b665e;margin-top:8px">Packages are already discounted — never take more than 10% off a package. Show savings off the service price.</div>
+        <div style="display:flex;flex-direction:column;gap:11px;margin-top:12px">
+          <div><div style="display:flex;justify-content:space-between"><label>Main promotion</label><button onClick="{{ resetOffer }}" data-k="main" style="border:none;background:none;color:#856C3B;font-size:11px;cursor:pointer;font-family:Jost,sans-serif">↺ Reset to playbook</button></div><textarea rows="2" value="{{ f.main }}" onInput="{{ onField }}" data-k="main"></textarea></div>
+          <div><div style="display:flex;justify-content:space-between"><label>Bonus incentive</label><button onClick="{{ resetOffer }}" data-k="bonus" style="border:none;background:none;color:#856C3B;font-size:11px;cursor:pointer;font-family:Jost,sans-serif">↺ Reset to playbook</button></div><textarea rows="2" value="{{ f.bonus }}" onInput="{{ onField }}" data-k="bonus"></textarea></div>
+          <div><div style="display:flex;justify-content:space-between"><label>Grand prize / raffle</label><button onClick="{{ resetOffer }}" data-k="prize" style="border:none;background:none;color:#856C3B;font-size:11px;cursor:pointer;font-family:Jost,sans-serif">↺ Reset to playbook</button></div><textarea rows="2" value="{{ f.prize }}" onInput="{{ onField }}" data-k="prize"></textarea></div>
+        </div>
+      </div>
+
+      <div style="background:#fff;border:1px solid rgba(0,0,0,.14);padding:18px 20px">
+        <div style="font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#856C3B;font-weight:600">RSVP &amp; tracking</div>
+        <div style="margin-top:12px"><label>RSVP link (from GHL) — required</label><input value="{{ f.rsvp }}" onInput="{{ onField }}" data-k="rsvp" placeholder="https://link.serotonin-antiaging.com/widget/form/…">
+        <div style="font-size:11px;color:#6b665e;margin-top:5px">Do not have one? Create yourself in GHL (training in SeroConnect) or submit a ticket for corporate support — at least 48 hours in advance. Never shorten this link.</div></div>
+        <div style="display:flex;gap:18px;align-items:center;margin-top:12px;flex-wrap:wrap">
+          <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;font-size:12px;letter-spacing:.14em"><input type="checkbox" checked="{{ f.capOn }}" onChange="{{ onField }}" data-k="capOn" style="width:16px">RSVP cap</label>
+          <sc-if value="{{ f.capOn }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:8px"><label style="margin:0">Limit</label><input type="number" value="{{ f.cap }}" onInput="{{ onField }}" data-k="cap" placeholder="—" style="width:76px"></div></sc-if>
+        </div>
+        <div style="font-size:11px;color:#6b665e;margin-top:8px">Every emailed, posted and printed link carries its own channel tag — that’s how “which method worked” finally gets answered. (SMS stays bare per carrier rules.) Urgency copy only prints when a cap is set.</div>
+        <div style="display:flex;gap:10px;align-items:center;margin-top:12px;border-top:1px solid rgba(0,0,0,.1);padding-top:12px;flex-wrap:wrap">
+          <div style="width:52px;height:52px;flex-shrink:0;border:1px solid rgba(0,0,0,.25);background-color:#fff;background-image:{{ qrPrint }};background-size:contain;background-repeat:no-repeat;background-position:center;display:flex;align-items:center;justify-content:center;font-size:8px;color:#b8b2a8">{{ qrLabel }}</div>
+          <div style="flex:1;min-width:160px">
+            <label style="margin:0 0 4px;color:{{ qrLabelColor }}">Your GHL QR code — required</label>
+            <div style="font-size:11px;color:#6b665e;line-height:1.45">{{ qrSourceNote }}</div>
+          </div>
+          <label style="border:1px solid #141311;background:{{ qrBtnBg }};color:{{ qrBtnFg }};font-size:11px;letter-spacing:.08em;padding:7px 10px;cursor:pointer;margin:0;text-transform:none;font-weight:400;font-family:Jost,sans-serif" style-hover="background:#F6EDDC;color:#141311">Upload QR PNG<input type="file" accept="image/png,image/jpeg,image/svg+xml" onChange="{{ onQrUpload }}" style="display:none"></label>
+          <sc-if value="{{ hasQrUpload }}" hint-placeholder-val="{{ false }}"><button onClick="{{ resetQrUpload }}" style="border:none;background:none;color:#856C3B;font-size:11px;cursor:pointer;font-family:Jost,sans-serif">✕ Remove</button></sc-if>
+        </div>
+        <div style="font-size:11px;color:#6b665e;margin-top:10px;line-height:1.5;border-left:2px solid #B69141;padding-left:9px">Need help creating your GHL webform and QR code? Step-by-step training guides are in <b>SeroConnect</b> — or submit a ticket for corporate marketing support.</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===== 02 · CALENDAR ===== -->
+<div id="sec-02" data-screen-label="02 Marketing calendar" style="margin-top:56px">
+  <div style="border-bottom:2px solid #141311;padding-bottom:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+    <div>
+      <div style="font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:#856C3B;font-weight:500">02 · Marketing calendar</div>
+      <div style="font-family:'Tenor Sans',serif;font-size:27px;letter-spacing:.12em;text-transform:uppercase;margin-top:6px">{{ calTitle }}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-start;gap:10px">
+      <div style="font-size:12px;color:#6b665e;max-width:380px;line-height:1.5">Check things off here while you work — then print the checklist and put it where the team can see it. It carries your event details at the top.</div>
+      <button onClick="{{ dlCalendar }}" style="border:1px solid #141311;background:#141311;color:#fff;font-family:Jost,sans-serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 16px;cursor:pointer" style-hover="background:#856C3B;border-color:#856C3B">{{ dlLabelCal }}</button>
+    </div>
+  </div>
+  <sc-if value="{{ noDate }}" hint-placeholder-val="{{ false }}"><div style="margin-top:16px;font-size:13px;color:#6b665e;background:#F6EDDC;padding:12px 14px">Set your event date in <a href="#sec-01" style="font-weight:600">01 · Start here</a> — every row below becomes a real date.</div></sc-if>
+  <div style="margin-top:14px;border-top:1px solid rgba(0,0,0,.2)">
+    <sc-for list="{{ calRows }}" as="r" hint-placeholder-count="6">
+      <div style="display:flex;gap:14px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid rgba(0,0,0,.1);background:{{ r.bg }}">
+        <input type="checkbox" checked="{{ r.done }}" onChange="{{ toggleCal }}" data-idx="{{ r.idx }}" style="width:16px;margin-top:2px;flex-shrink:0">
+        <div style="width:148px;flex-shrink:0;font-size:12px;font-weight:600;letter-spacing:.04em">{{ r.date }}<div style="font-size:10px;color:#856C3B;letter-spacing:.16em;font-weight:500">{{ r.off }}</div></div>
+        <div style="flex:1;font-size:13px;line-height:1.5;color:{{ r.color }}">{{ r.t }}</div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+
+<!-- ===== 03 · PRINT ===== -->
+<div id="sec-03" data-screen-label="03 Print assets" style="margin-top:56px">
+  <div style="border-bottom:2px solid #141311;padding-bottom:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+    <div>
+      <div style="font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:#856C3B;font-weight:500">03 · The Print Shop — POP sign &amp; flyer</div>
+      <div style="font-family:'Tenor Sans',serif;font-size:27px;letter-spacing:.12em;text-transform:uppercase;margin-top:6px">The counter and the mail</div>
+    </div>
+    <div style="font-size:12px;color:#6b665e;max-width:400px;line-height:1.5">8.5×11, corporate-approved layout for this format. PNG prints beautifully at Staples/Office Depot; PDF for print shops.</div>
+  </div>
+
+  <!-- CUSTOMIZE HERO PHOTO -->
+  <div style="background:#fff;border:1px solid rgba(0,0,0,.14);padding:16px 20px;margin-top:20px;display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+    <div style="font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#856C3B;font-weight:600;width:96px;line-height:1.6">Customize hero photo</div>
+    <div style="width:150px;height:92px;flex-shrink:0;background-image:{{ ev.photoCss }};background-size:cover;background-position:{{ photoPos }};border:1px solid rgba(0,0,0,.2);position:relative"><sc-if value="{{ ev.isStock }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;bottom:6px;left:6px;background:rgba(0,0,0,.68);color:#fff;font-size:7.5px;letter-spacing:.14em;text-transform:uppercase;padding:3px 7px">Stock image</div></sc-if></div>
+    <div style="display:flex;flex-direction:column;gap:6px;width:170px;flex-shrink:0">
+      <button onClick="{{ openPicker }}" style="border:1px solid #141311;background:#141311;color:#fff;font-family:Jost,sans-serif;font-size:11px;letter-spacing:.08em;padding:7px 8px;cursor:pointer" style-hover="background:#856C3B;border-color:#856C3B">Pick a photo</button>
+      <label style="border:1px solid #141311;background:#fff;color:#141311;font-size:11px;letter-spacing:.08em;padding:7px 8px;cursor:pointer;text-align:center;margin:0;text-transform:none;font-weight:400;font-family:Jost,sans-serif" style-hover="background:#F6EDDC">Upload<input type="file" accept="image/*" onChange="{{ onUpload }}" style="display:none"></label>
+      <sc-if value="{{ hasCustomPhoto }}" hint-placeholder-val="{{ false }}"><button onClick="{{ resetPhoto }}" style="border:none;background:none;color:#856C3B;font-size:11px;cursor:pointer;font-family:Jost,sans-serif;padding:0;text-align:left">↺ Back to the suggested photo</button></sc-if>
+    </div>
+    <div style="flex:1;min-width:240px">
+      <div style="display:flex;gap:10px;font-size:10px;color:#6b665e;align-items:center"><span style="width:48px">Focus ←→</span><input type="range" min="0" max="100" value="{{ f.focusX }}" onInput="{{ onField }}" data-k="focusX" style="flex:1"></div>
+      <div style="display:flex;gap:10px;margin-top:6px;font-size:10px;color:#6b665e;align-items:center"><span style="width:48px">Focus ↑↓</span><input type="range" min="0" max="100" value="{{ f.focusY }}" onInput="{{ onField }}" data-k="focusY" style="flex:1"></div>
+      <div style="font-size:10.5px;color:#6b665e;margin-top:6px">Your photo and focus apply to every graphic below — and to the social assets too.</div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:22px;margin-top:20px;flex-wrap:wrap;align-items:flex-start">
+    <!-- POP -->
+    <div>
+      <div style="width:{{ pw }}px;height:{{ ph }}px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.25)">
+        <div id="asset-pop" style="width:612px;height:792px;transform:{{ tScale }};transform-origin:top left;background:{{ ev.bg }};color:#141311;font-family:Jost,sans-serif;position:relative;display:flex;flex-direction:column"><sc-if value="{{ invOn }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:{{ invX }}%;top:{{ invY }}%;font-family:'Great Vibes',cursive;font-size:{{ invFzF }}px;background:linear-gradient(105deg,#B08A45 0%,#DFBA6C 30%,#FBEFC3 50%,#DFBA6C 68%,#B08A45 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(0,0,0,.55));transform:rotate(-5deg);pointer-events:none;white-space:nowrap;z-index:6">{{ invText }}</div></sc-if>
+          <sc-if value="{{ ev.popHex }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#000;padding:34px 44px 24px;flex-shrink:0">
+              <div style="color:#fff;font-size:12px;letter-spacing:.34em;text-transform:uppercase;font-weight:500">{{ ev.kick }}</div>
+              <div style="font-family:'Tenor Sans',serif;background-image:{{ ev.grad }};-webkit-background-clip:text;background-clip:text;color:transparent;font-size:{{ ev.fzP }}px;line-height:1.06;letter-spacing:.1em;text-transform:uppercase;margin-top:14px">{{ ev.name }}</div>
+              <div style="width:72px;height:2px;background:{{ ev.gold }};margin-top:18px"></div>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;padding:16px 44px 10px;min-height:0;overflow:hidden">
+              <div style="display:flex;align-items:flex-end;gap:28px">
+                <div style="flex:1">
+                  <div style="font-size:13px;letter-spacing:.26em;text-transform:uppercase;color:#856C3B;font-weight:500">{{ ev.weekday }}</div>
+                  <div style="font-family:'Tenor Sans',serif;font-size:34px;letter-spacing:.06em;margin-top:6px;text-transform:uppercase;line-height:1.15"><span style="white-space:nowrap">{{ ev.dateShort }}</span><br><span style="white-space:nowrap">{{ ev.timeShort }}</span></div>
+                  <div style="background:linear-gradient(90deg,#000 0%,#856C3B 70%,#B69141 100%);padding:14px 16px;margin-top:20px;max-width:240px"><span style="color:#fff;font-size:14px;font-weight:600;line-height:1.35">{{ f.main }}</span></div>
+                  <div style="font-size:12px;color:#5a554d;margin-top:10px;line-height:1.45;max-width:250px">{{ ev.desc }}</div>
+                  <sc-if value="{{ hasPartner }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#856C3B;margin-top:8px;font-weight:500;letter-spacing:.04em">In partnership with {{ partnerNames }}</div></sc-if><sc-if value="{{ hasCharity }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#856C3B;margin-top:6px;font-weight:500;letter-spacing:.04em">Benefiting {{ charityName }}</div></sc-if><sc-if value="{{ hasCap }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;color:#141311;margin-top:6px;font-weight:600">Hurry — space is limited to {{ capN }} people.</div></sc-if>
+                </div>
+                <div style="width:198px;height:192px;position:relative;flex-shrink:0">
+                  <div data-hex="grad" style="position:absolute;inset:0;background:linear-gradient(120deg,#96762F 0%,#B69141 30%,#F6E3A6 50%,#B69141 70%,#96762F 100%);clip-path:polygon(25% 7%,75% 7%,98% 50%,75% 93%,25% 93%,2% 50%)"></div>
+                  <div data-hex="photo" style="position:absolute;inset:5px;clip-path:polygon(25% 7%,75% 7%,98% 50%,75% 93%,25% 93%,2% 50%);background-image:{{ ev.photoCss }};background-size:cover;background-position:{{ photoPos }}"></div>
+                  <sc-if value="{{ ev.isStock }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.68);color:#fff;font-size:7px;letter-spacing:.14em;text-transform:uppercase;padding:3px 8px;white-space:nowrap">Stock image — upload your own</div></sc-if>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-end;justify-content:space-between;padding:0 44px 12px;margin-top:auto;flex-shrink:0"><div style="display:flex;align-items:flex-end;gap:20px"><img src="uploads/SEROTONIN Logo.png" alt="Serotonin" style="height:64px;display:block"><div style="font-size:12.5px;color:#6b665e;line-height:1.45"><b style="color:#141311;letter-spacing:.18em;text-transform:uppercase;font-size:12px">{{ ev.loc }}</b><br>{{ ev.addr1 }}<br>{{ ev.cityStateZip }}</div></div><div style="display:flex;flex-direction:column;align-items:center;gap:5px"><div style="width:92px;height:92px;background-color:#fff;background-image:{{ qrPrint }};background-size:contain;background-repeat:no-repeat;background-position:center;border:1px solid rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:9px;letter-spacing:.12em;color:#b8b2a8">{{ qrLabel }}</div><div style="font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:#6b665e">Scan to RSVP</div></div></div>
+          </sc-if>
+          <sc-if value="{{ ev.popBleed }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;top:0;{{ ev.photoSide }}:0;bottom:64px;width:224px;background-image:{{ ev.photoCss }};background-size:cover;background-position:{{ photoPos }}"><sc-if value="{{ ev.isStock }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;bottom:10px;left:10px;background:rgba(0,0,0,.68);color:#fff;font-size:7px;letter-spacing:.14em;text-transform:uppercase;padding:3px 8px">Stock image — upload your own</div></sc-if></div>
+            <div style="width:388px;flex:1;display:flex;flex-direction:column;align-self:{{ ev.contentAlign }};min-height:0">
+              <div style="background:#000;padding:36px 30px 28px">
+                <div style="color:#fff;font-size:11px;letter-spacing:.3em;text-transform:uppercase;font-weight:500">{{ ev.kick }}</div>
+                <div style="font-family:'Tenor Sans',serif;background-image:{{ ev.grad }};-webkit-background-clip:text;background-clip:text;color:transparent;font-size:{{ ev.fzF }}px;line-height:1.08;letter-spacing:.09em;text-transform:uppercase;margin-top:12px">{{ ev.name }}</div>
+                <div style="width:64px;height:2px;background:{{ ev.gold }};margin-top:14px"></div>
+              </div>
+              <div style="padding:26px 26px 16px 30px;flex:1;display:flex;flex-direction:column;min-height:0">
+                <div style="font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:#856C3B;font-weight:500">{{ ev.weekday }}</div>
+                <div style="font-family:'Tenor Sans',serif;font-size:32px;letter-spacing:.06em;margin-top:6px;text-transform:uppercase;line-height:1.15"><span style="white-space:nowrap">{{ ev.dateShort }}</span><br><span style="white-space:nowrap">{{ ev.timeShort }}</span></div>
+                <div style="background:linear-gradient(90deg,#000 0%,#856C3B 70%,#B69141 100%);padding:14px 16px;margin-top:18px"><span style="color:#fff;font-size:13.5px;font-weight:600;line-height:1.35">{{ f.main }}</span></div>
+                <div style="font-size:11.5px;color:#5a554d;margin-top:10px;line-height:1.45;flex-shrink:1;min-height:0;overflow:hidden">{{ ev.desc }}</div>
+                <sc-if value="{{ hasPartner }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#856C3B;margin-top:10px;font-weight:500;letter-spacing:.04em">In partnership with {{ partnerNames }}</div></sc-if><sc-if value="{{ hasCharity }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#856C3B;margin-top:6px;font-weight:500;letter-spacing:.04em">Benefiting {{ charityName }}</div></sc-if><sc-if value="{{ hasCap }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;color:#141311;margin-top:6px;font-weight:600">Hurry — space is limited to {{ capN }} people.</div></sc-if>
+                <div style="font-size:12px;color:#6b665e;margin-top:14px;line-height:1.45"><b style="color:#141311;letter-spacing:.18em;text-transform:uppercase;font-size:11.5px">{{ ev.loc }}</b><br>{{ ev.addr1 }}<br>{{ ev.cityStateZip }}</div>
+                <div style="margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between"><img src="uploads/SEROTONIN Logo.png" alt="Serotonin" style="height:64px;display:block"><div style="display:flex;flex-direction:column;align-items:center;gap:5px"><div style="width:84px;height:84px;background-color:#fff;background-image:{{ qrPrint }};background-size:contain;background-repeat:no-repeat;background-position:center;border:1px solid rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:9px;letter-spacing:.12em;color:#b8b2a8">{{ qrLabel }}</div><div style="font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;color:#6b665e">Scan to RSVP</div></div></div>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ ev.popType }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#000;padding:44px 44px 34px;position:relative">
+              <img src="uploads/Serotonin_Logo_Linear.png" alt="Serotonin" style="position:absolute;right:44px;top:38px;height:26px;display:block;filter:invert(1) hue-rotate(180deg)">
+              <div style="color:#fff;font-size:12px;letter-spacing:.34em;text-transform:uppercase;font-weight:500;padding-right:200px">{{ ev.kick }}</div>
+              <div style="font-family:'Tenor Sans',serif;background-image:{{ ev.grad }};-webkit-background-clip:text;background-clip:text;color:transparent;font-size:{{ ev.fzP }}px;line-height:1.06;letter-spacing:.1em;text-transform:uppercase;margin-top:14px">{{ ev.name }}</div>
+              <div style="width:72px;height:2px;background:{{ ev.gold }};margin-top:18px"></div>
+              <svg viewBox="0 0 100 100" style="position:absolute;right:38px;bottom:26px;width:56px;height:56px;opacity:.5"><polygon points="25,7 75,7 98,50 75,93 25,93 2,50" fill="none" stroke="url(#goldGlint)" stroke-width="3"></polygon></svg>
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;right:104px;bottom:26px;width:28px;height:24px;opacity:.85"><polygon points="25,7 75,7 98,50 75,93 25,93 2,50" fill="none" stroke="url(#goldGlint)" stroke-width="7"></polygon></svg>
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;right:98px;bottom:58px;width:17px;height:15px;opacity:.7"><polygon points="25,7 75,7 98,50 75,93 25,93 2,50" fill="none" stroke="url(#goldGlint)" stroke-width="9"></polygon></svg>
+            </div>
+            <div style="flex:1;padding:0 44px 14px;position:relative;display:flex;flex-direction:column;min-height:0">
+              <div style="display:flex;flex-shrink:1;min-height:0;overflow:hidden">
+                <div style="width:288px;flex-shrink:0;position:relative;z-index:2;padding-top:20px">
+                  <div style="font-size:13px;letter-spacing:.26em;text-transform:uppercase;color:#856C3B;font-weight:500">{{ ev.dateWordy }}</div>
+                  <div style="font-family:'Tenor Sans',serif;font-size:52px;letter-spacing:.05em;margin-top:8px;text-transform:uppercase">{{ ev.timeShort }}</div>
+                  <div style="font-size:15px;color:#141311;margin-top:10px;max-width:270px;line-height:1.45">{{ ev.hook }}</div>
+                  <div style="background:linear-gradient(90deg,#000 0%,#856C3B 70%,#B69141 100%);padding:16px 18px;margin-top:22px;width:312px;box-shadow:0 8px 22px rgba(0,0,0,.35)"><span style="color:#fff;font-size:{{ fzMain }}px;font-weight:600;line-height:1.4">{{ f.main }}</span></div>
+                  <div style="font-size:12px;color:#5a554d;margin-top:10px;line-height:1.45;max-width:280px">{{ ev.desc }}</div>
+                  <sc-if value="{{ hasPartner }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#856C3B;margin-top:10px;font-weight:500;letter-spacing:.04em">In partnership with {{ partnerNames }}</div></sc-if><sc-if value="{{ hasCharity }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#856C3B;margin-top:6px;font-weight:500;letter-spacing:.04em">Benefiting {{ charityName }}</div></sc-if><sc-if value="{{ hasCap }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;color:#141311;margin-top:6px;font-weight:600">Hurry — space is limited to {{ capN }} people.</div></sc-if>
+                </div>
+                <div style="flex:1;position:relative;z-index:1;margin-bottom:96px;background-image:{{ ev.photoCss }};background-size:cover;background-position:{{ photoPos }}"><sc-if value="{{ ev.isStock }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;bottom:10px;right:10px;background:rgba(0,0,0,.68);color:#fff;font-size:7px;letter-spacing:.14em;text-transform:uppercase;padding:3px 8px">Stock image — upload your own</div></sc-if></div>
+              </div>
+              <div style="font-size:12.5px;color:#6b665e;margin-top:10px;line-height:1.45;flex-shrink:0"><b style="color:#141311;letter-spacing:.18em;text-transform:uppercase;font-size:11.5px">{{ ev.loc }}</b><br>{{ ev.addrInline }}</div>
+              <div style="position:absolute;right:44px;bottom:14px;display:flex;align-items:flex-end;z-index:3"><div style="display:flex;flex-direction:column;align-items:center;gap:5px"><div style="width:92px;height:92px;background-color:#fff;background-image:{{ qrPrint }};background-size:contain;background-repeat:no-repeat;background-position:center;border:1px solid rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:9px;letter-spacing:.12em;color:#b8b2a8">{{ qrLabel }}</div><div style="font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:#6b665e">Scan to RSVP</div></div></div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ logosOn }}" hint-placeholder-val="{{ false }}">
+          <div style="min-height:46px;background:{{ ev.bg }};display:flex;align-items:center;gap:18px;padding:7px 44px;position:relative;z-index:2;flex-shrink:0">
+            <div style="font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:#6b665e;width:86px;flex-shrink:0;line-height:1.6">Featured<br>partners</div>
+            <div style="flex:1;display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:{{ logoGap }}px;overflow:hidden">
+              <sc-for list="{{ vendorLogos }}" as="v" hint-placeholder-count="0"><div style="height:{{ logoH }}px;width:{{ logoW }}px;flex:0 0 auto;background-image:url('{{ v }}');background-size:contain;background-repeat:no-repeat;background-position:center;filter:{{ logoFilter }}"></div></sc-for>
+            </div>
+          </div>
+          </sc-if>
+          <div style="height:52px;background:linear-gradient(90deg,#000 0%,#856C3B 55%,#B69141 100%);display:flex;align-items:center;padding:0 44px;position:relative;z-index:2;flex-shrink:0"><span style="color:#fff;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;white-space:nowrap">Call {{ ev.phone }} or scan the code to RSVP</span></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;align-items:center"><span style="font-size:10.5px;color:#6b665e;flex:1">POP / counter sign · 8.5×11 · 300 dpi</span><button onClick="{{ dlPng }}" data-asset="pop" style="border:1px solid #141311;background:#141311;color:#fff;font-family:Jost,sans-serif;font-size:11.5px;letter-spacing:.1em;padding:7px 12px;cursor:pointer" style-hover="background:#856C3B;border-color:#856C3B">{{ dlLabelPopPng }}</button><button onClick="{{ dlPdf }}" data-asset="pop" style="border:1px solid #141311;background:#fff;color:#141311;font-family:Jost,sans-serif;font-size:11.5px;letter-spacing:.1em;padding:7px 12px;cursor:pointer" style-hover="background:#F6EDDC">{{ dlLabelPopPdf }}</button></div>
+    </div>
+
+    <!-- FLYER -->
+    <div>
+      <div style="width:{{ pw }}px;height:{{ ph }}px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.25)">
+        <div id="asset-flyer" style="width:612px;height:792px;transform:{{ tScale }};transform-origin:top left;background:{{ ev.bg }};color:#141311;font-family:Jost,sans-serif;position:relative;display:flex;flex-direction:column"><sc-if value="{{ invOn }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:{{ invX }}%;top:{{ invY }}%;font-family:'Great Vibes',cursive;font-size:{{ invFzF }}px;background:linear-gradient(105deg,#B08A45 0%,#DFBA6C 30%,#FBEFC3 50%,#DFBA6C 68%,#B08A45 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(0,0,0,.55));transform:rotate(-5deg);pointer-events:none;white-space:nowrap;z-index:6">{{ invText }}</div></sc-if>
+          <sc-if value="{{ ev.isBanner }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#000;padding:32px 84px 24px 44px;position:relative;z-index:1">
+              <div style="color:#fff;font-size:11px;letter-spacing:.34em;text-transform:uppercase;font-weight:500">{{ ev.kick }}</div>
+              <div style="font-family:'Tenor Sans',serif;background-image:{{ ev.grad }};-webkit-background-clip:text;background-clip:text;color:transparent;font-size:{{ ev.fzF }}px;line-height:1.08;letter-spacing:.1em;text-transform:uppercase;margin-top:12px">{{ ev.name }}</div>
+              <div style="width:64px;height:2px;background:{{ ev.gold }};margin-top:14px"></div>
+              <div style="color:rgba(255,255,255,.85);font-size:14px;margin-top:10px">{{ ev.hookLine }}</div>
+            </div>
+            <div style="height:268px;min-height:150px;flex-shrink:1;margin-top:-56px;position:relative;z-index:0;background-image:{{ ev.photoCss }};background-size:cover;background-position:{{ photoPos }}"><sc-if value="{{ ev.isStock }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;bottom:10px;left:10px;background:rgba(0,0,0,.68);color:#fff;font-size:7px;letter-spacing:.14em;text-transform:uppercase;padding:3px 8px">Stock image — upload your own</div></sc-if></div>
+            <div style="flex:1;display:flex;gap:26px;padding:24px 84px 14px 44px;position:relative;z-index:1;background:{{ ev.bg }};min-height:0">
+              <div style="flex:1.45">
+                <div style="font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#856C3B;font-weight:500">Event offers</div>
+                <sc-for list="{{ offers }}" as="o" hint-placeholder-count="3"><div style="font-size:{{ fzO }}px;font-weight:600;margin-top:8px;line-height:1.3">{{ o }}</div></sc-for>
+                <div style="font-size:12px;color:#6b665e;margin-top:11px;line-height:1.5;max-width:300px">{{ ev.desc }}</div>
+                <div style="display:flex;align-items:flex-end;gap:10px;margin-top:14px"><div style="width:76px;height:76px;background-color:#fff;background-image:{{ qrFlyer }};background-size:contain;background-repeat:no-repeat;background-position:center;border:1px solid rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:8px;letter-spacing:.12em;color:#b8b2a8">{{ qrLabel }}</div><div style="font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;color:#6b665e;padding-bottom:4px">Scan to RSVP</div></div>
+              </div>
+              <div style="width:150px;display:flex;flex-direction:column;gap:11px;flex-shrink:0">
+                <div><div style="font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#856C3B;font-weight:500">When</div><div style="font-size:12.5px;font-weight:500;margin-top:3px;line-height:1.4">{{ ev.dateLong }}<br>{{ ev.timeRange }}</div></div>
+                <div><div style="font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#856C3B;font-weight:500">Where</div><div style="font-size:12.5px;margin-top:3px;line-height:1.4"><b style="color:#141311;letter-spacing:.16em;text-transform:uppercase;font-size:11px">{{ ev.loc }}</b><br>{{ ev.addr1 }}<br>{{ ev.cityStateZip }}</div></div>
+                <img src="uploads/SEROTONIN Logo.png" alt="Serotonin" style="height:62px;display:block;margin-top:auto;align-self:flex-end">
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ ev.isSide }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;top:0;{{ ev.photoSide }}:0;bottom:84px;width:222px;background-image:{{ ev.photoCss }};background-size:cover;background-position:{{ photoPos }}"><sc-if value="{{ ev.isStock }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;bottom:10px;left:10px;background:rgba(0,0,0,.68);color:#fff;font-size:7px;letter-spacing:.14em;text-transform:uppercase;padding:3px 8px">Stock image — upload your own</div></sc-if></div>
+            
+            <div style="width:390px;flex:1;display:flex;flex-direction:column;align-self:{{ ev.contentAlign }};min-height:0">
+              <div style="background:#000;padding:34px 28px 26px">
+                <div style="color:#fff;font-size:11px;letter-spacing:.3em;text-transform:uppercase;font-weight:500">{{ ev.kick }}</div>
+                <div style="font-family:'Tenor Sans',serif;background-image:{{ ev.grad }};-webkit-background-clip:text;background-clip:text;color:transparent;font-size:{{ ev.fzF }}px;line-height:1.08;letter-spacing:.09em;text-transform:uppercase;margin-top:12px">{{ ev.name }}</div>
+                <div style="width:64px;height:2px;background:{{ ev.gold }};margin-top:14px"></div>
+              </div>
+              <div style="padding:18px 24px 12px 28px;flex:1;display:flex;flex-direction:column;min-height:0">
+                <div style="font-size:13.5px;color:#141311;line-height:1.4">{{ ev.hookLine }}</div>
+                <div style="font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#856C3B;font-weight:500;margin-top:16px">Event offers</div>
+                <sc-for list="{{ offers }}" as="o" hint-placeholder-count="3"><div style="font-size:{{ fzOs }}px;font-weight:600;margin-top:7px;line-height:1.3">{{ o }}</div></sc-for>
+                <div style="font-size:11.5px;color:#6b665e;margin-top:10px;line-height:1.5;flex-shrink:1;min-height:0;overflow:hidden">{{ ev.desc }}</div>
+                <div style="display:flex;align-items:flex-end;gap:10px;margin-top:12px"><div style="width:72px;height:72px;background-color:#fff;background-image:{{ qrFlyer }};background-size:contain;background-repeat:no-repeat;background-position:center;border:1px solid rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:8px;letter-spacing:.12em;color:#b8b2a8">{{ qrLabel }}</div><div style="font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;color:#6b665e;padding-bottom:4px">Scan to RSVP</div></div>
+                <div style="margin-top:auto">
+                  <div style="font-size:12.5px;font-weight:500;line-height:1.5">{{ ev.dateTimeLong }}<br><span style="font-weight:400;color:#6b665e"><b style="color:#141311;letter-spacing:.16em;text-transform:uppercase;font-size:11px;font-weight:600">{{ ev.loc }}</b><br>{{ ev.addr1 }}, {{ ev.cityStateZip }}</span></div>
+                  <img src="uploads/SEROTONIN Logo.png" alt="Serotonin" style="height:58px;display:block;margin-top:12px">
+                </div>
+              </div>
+            </div>
+            <svg viewBox="0 0 100 100" style="position:absolute;{{ ev.photoSide }}:196px;top:300px;width:56px;height:56px;z-index:2;pointer-events:none"><polygon points="25,7 75,7 98,50 75,93 25,93 2,50" fill="none" stroke="url(#goldGlint)" stroke-width="4"></polygon></svg>
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;{{ ev.photoSide }}:166px;top:288px;width:26px;height:23px;opacity:.85;z-index:2;pointer-events:none"><polygon points="25,7 75,7 98,50 75,93 25,93 2,50" fill="none" stroke="url(#goldGlint)" stroke-width="7"></polygon></svg>
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;{{ ev.photoSide }}:172px;top:318px;width:16px;height:14px;opacity:.7;z-index:2;pointer-events:none"><polygon points="25,7 75,7 98,50 75,93 25,93 2,50" fill="none" stroke="url(#goldGlint)" stroke-width="9"></polygon></svg>
+          </sc-if>
+          <sc-if value="{{ ev.isHex }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#000;padding:32px 44px 24px">
+              <div style="color:#fff;font-size:11px;letter-spacing:.34em;text-transform:uppercase;font-weight:500">{{ ev.kick }}</div>
+              <div style="font-family:'Tenor Sans',serif;background-image:{{ ev.grad }};-webkit-background-clip:text;background-clip:text;color:transparent;font-size:{{ ev.fzF }}px;line-height:1.08;letter-spacing:.1em;text-transform:uppercase;margin-top:12px">{{ ev.name }}</div>
+              <div style="width:64px;height:2px;background:{{ ev.gold }};margin-top:14px"></div>
+              <div style="color:rgba(255,255,255,.85);font-size:14px;margin-top:10px">{{ ev.hookLine }}</div>
+            </div>
+            <div style="flex:1;display:flex;gap:26px;padding:28px 40px 14px 44px;min-height:0">
+              <div style="flex:1">
+                <div style="font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#856C3B;font-weight:500">Event offers</div>
+                <sc-for list="{{ offers }}" as="o" hint-placeholder-count="3"><div style="font-size:{{ fzO }}px;font-weight:600;margin-top:8px;line-height:1.3">{{ o }}</div></sc-for>
+                <div style="font-size:12px;color:#6b665e;margin-top:11px;line-height:1.5">{{ ev.desc }}</div>
+                <div style="display:flex;align-items:flex-end;gap:10px;margin-top:12px"><div style="width:72px;height:72px;background-color:#fff;background-image:{{ qrFlyer }};background-size:contain;background-repeat:no-repeat;background-position:center;border:1px solid rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:8px;letter-spacing:.12em;color:#b8b2a8">{{ qrLabel }}</div><div style="font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;color:#6b665e;padding-bottom:4px">Scan to RSVP</div></div>
+                <div style="font-size:12.5px;font-weight:500;margin-top:16px;line-height:1.5">{{ ev.dateTimeLong }}<br><span style="font-weight:400;color:#6b665e"><b style="color:#141311;letter-spacing:.16em;text-transform:uppercase;font-size:11px;font-weight:600">{{ ev.loc }}</b><br>{{ ev.addr1 }}, {{ ev.cityStateZip }}</span></div>
+                <img src="uploads/SEROTONIN Logo.png" alt="Serotonin" style="height:60px;display:block;margin-top:16px">
+              </div>
+              <div style="width:236px;flex-shrink:0;position:relative">
+                <div style="position:absolute;inset:12px 0 auto;height:228px">
+                  <div data-hex="grad" style="position:absolute;inset:0;background:linear-gradient(120deg,#96762F 0%,#B69141 30%,#F6E3A6 50%,#B69141 70%,#96762F 100%);clip-path:polygon(25% 7%,75% 7%,98% 50%,75% 93%,25% 93%,2% 50%)"></div>
+                  <div data-hex="photo" style="position:absolute;inset:5px;clip-path:polygon(25% 7%,75% 7%,98% 50%,75% 93%,25% 93%,2% 50%);background-image:{{ ev.photoCss }};background-size:cover;background-position:{{ photoPos }}"></div>
+                  <sc-if value="{{ ev.isStock }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.68);color:#fff;font-size:7px;letter-spacing:.14em;text-transform:uppercase;padding:3px 8px;white-space:nowrap">Stock image — upload your own</div></sc-if>
+                </div>
+                <svg viewBox="0 0 100 100" style="position:absolute;left:-6px;top:256px;width:44px;height:44px;opacity:.55"><polygon points="25,7 75,7 98,50 75,93 25,93 2,50" fill="none" stroke="url(#goldGlint)" stroke-width="3"></polygon></svg>
+                <svg viewBox="0 0 100 100" style="position:absolute;left:44px;top:282px;width:28px;height:28px;opacity:.35"><polygon points="25,7 75,7 98,50 75,93 25,93 2,50" fill="none" stroke="url(#goldGlint)" stroke-width="3"></polygon></svg>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ ev.isType }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#000;padding:30px 44px 22px;position:relative;flex-shrink:0">
+              <div style="color:#fff;font-size:11px;letter-spacing:.34em;text-transform:uppercase;font-weight:500">{{ ev.kick }}</div>
+              <div style="font-family:'Tenor Sans',serif;background-image:{{ ev.grad }};-webkit-background-clip:text;background-clip:text;color:transparent;font-size:{{ ev.fzP }}px;line-height:1.06;letter-spacing:.1em;text-transform:uppercase;margin-top:10px">{{ ev.name }}</div>
+              <div style="width:72px;height:2px;background:{{ ev.gold }};margin-top:12px"></div>
+              <div style="color:rgba(255,255,255,.85);font-size:13px;margin-top:8px;line-height:1.4">{{ ev.hookLine }}</div>
+              <svg viewBox="0 0 100 100" style="position:absolute;right:40px;top:44px;width:48px;height:48px;opacity:.5"><polygon points="25,7 75,7 98,50 75,93 25,93 2,50" fill="none" stroke="url(#goldGlint)" stroke-width="3"></polygon></svg>
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;right:96px;top:70px;width:26px;height:23px;opacity:.85"><polygon points="25,7 75,7 98,50 75,93 25,93 2,50" fill="none" stroke="url(#goldGlint)" stroke-width="7"></polygon></svg>
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;right:90px;top:42px;width:15px;height:13px;opacity:.7"><polygon points="25,7 75,7 98,50 75,93 25,93 2,50" fill="none" stroke="url(#goldGlint)" stroke-width="9"></polygon></svg>
+            </div>
+            <div style="flex:1;padding:0 44px 12px;position:relative;display:flex;flex-direction:column;min-height:0">
+              <div style="display:flex;flex-shrink:1;min-height:0">
+                <div style="width:288px;flex-shrink:0;position:relative;z-index:2;padding-top:16px">
+                  <div style="font-size:13px;letter-spacing:.26em;text-transform:uppercase;color:#856C3B;font-weight:500">{{ ev.dateWordy }}<br>{{ ev.timeRange }}</div>
+                  <div style="background:linear-gradient(90deg,#000 0%,#856C3B 70%,#B69141 100%);padding:14px 18px;margin-top:10px;width:302px;box-shadow:0 8px 22px rgba(0,0,0,.35)">
+                    <sc-for list="{{ offers }}" as="o" hint-placeholder-count="3"><div style="color:#fff;font-size:{{ fzO }}px;font-weight:600;line-height:1.35;margin-top:6px">{{ o }}</div></sc-for>
+                  </div>
+                  <div style="font-size:12.5px;color:#6b665e;margin-top:10px;line-height:1.5;max-width:270px">{{ ev.desc }}</div>
+                </div>
+                <div style="flex:1;position:relative;z-index:1;margin-bottom:-30px;background-image:{{ ev.photoCss }};background-size:cover;background-position:{{ photoPos }}"><sc-if value="{{ ev.isStock }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;bottom:10px;right:10px;background:rgba(0,0,0,.68);color:#fff;font-size:7px;letter-spacing:.14em;text-transform:uppercase;padding:3px 8px">Stock image — upload your own</div></sc-if></div>
+              </div>
+              <div style="font-size:12.5px;font-weight:500;margin-top:8px;flex-shrink:0;line-height:1.45"><b style="letter-spacing:.18em;text-transform:uppercase;font-size:11.5px">{{ ev.loc }}</b><br>{{ ev.addr1 }}<br>{{ ev.cityStateZip }}</div>
+              <div style="margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;flex-shrink:0"><img src="uploads/SEROTONIN Logo.png" alt="Serotonin" style="height:54px;display:block"><div style="display:flex;align-items:flex-end;gap:10px;position:relative;z-index:3"><div style="font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;color:#6b665e;padding-bottom:4px">Scan to RSVP</div><div style="width:76px;height:76px;background-color:#fff;background-image:{{ qrFlyer }};background-size:contain;background-repeat:no-repeat;background-position:center;border:1px solid rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:8px;letter-spacing:.12em;color:#b8b2a8">{{ qrLabel }}</div></div></div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ ev.isSplit }}" hint-placeholder-val="{{ false }}">
+            <div style="position:relative;z-index:1">
+              <div style="background:#000;padding:32px 44px 24px">
+                <div style="color:#fff;font-size:11px;letter-spacing:.32em;text-transform:uppercase;font-weight:500">{{ ev.kick }}</div>
+                <div style="font-family:'Tenor Sans',serif;background-image:{{ ev.grad }};-webkit-background-clip:text;background-clip:text;color:transparent;font-size:{{ ev.fzF }}px;line-height:1.08;letter-spacing:.09em;text-transform:uppercase;margin-top:10px">{{ ev.name }}</div>
+                <div style="width:60px;height:2px;background:{{ ev.gold }};margin-top:12px"></div>
+              </div>
+            </div>
+            <div style="height:268px;min-height:150px;flex-shrink:1;margin-top:-40px;position:relative;z-index:0;background-image:{{ ev.photoCss }};background-size:cover;background-position:{{ photoPos }}">
+              
+              <sc-if value="{{ ev.isStock }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;bottom:10px;left:10px;background:rgba(0,0,0,.68);color:#fff;font-size:7px;letter-spacing:.14em;text-transform:uppercase;padding:3px 8px">Stock image — upload your own</div></sc-if>
+            </div>
+            <div style="flex:1;display:flex;gap:26px;padding:22px 44px 14px;min-height:0">
+              <div style="flex:1.45">
+                <div style="font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#856C3B;font-weight:500">Event offers</div>
+                <sc-for list="{{ offers }}" as="o" hint-placeholder-count="3"><div style="font-size:{{ fzO }}px;font-weight:600;margin-top:8px;line-height:1.3">{{ o }}</div></sc-for>
+                <div style="font-size:12px;color:#6b665e;margin-top:10px;line-height:1.5;max-width:300px">{{ ev.hookLine }}</div>
+                <div style="display:flex;align-items:flex-end;gap:10px;margin-top:12px"><div style="width:72px;height:72px;background-color:#fff;background-image:{{ qrFlyer }};background-size:contain;background-repeat:no-repeat;background-position:center;border:1px solid rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:8px;letter-spacing:.12em;color:#b8b2a8">{{ qrLabel }}</div><div style="font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;color:#6b665e;padding-bottom:4px">Scan to RSVP</div></div>
+              </div>
+              <div style="width:150px;display:flex;flex-direction:column;gap:11px;flex-shrink:0">
+                <div><div style="font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#856C3B;font-weight:500">When</div><div style="font-size:12.5px;font-weight:500;margin-top:3px;line-height:1.4">{{ ev.dateLong }}<br>{{ ev.timeRange }}</div></div>
+                <div><div style="font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#856C3B;font-weight:500">Where</div><div style="font-size:12.5px;margin-top:3px;line-height:1.4"><b style="color:#141311;letter-spacing:.16em;text-transform:uppercase;font-size:11px">{{ ev.loc }}</b><br>{{ ev.addr1 }}<br>{{ ev.cityStateZip }}</div></div>
+                <img src="uploads/SEROTONIN Logo.png" alt="Serotonin" style="height:58px;display:block;margin-top:auto;align-self:flex-end">
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ ev.isFull }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;inset:0;background-image:{{ ev.photoCss }};background-size:cover;background-position:{{ photoPos }}"><sc-if value="{{ ev.isStock }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,.68);color:#fff;font-size:7px;letter-spacing:.14em;text-transform:uppercase;padding:3px 8px;z-index:4">Stock image — upload your own</div></sc-if></div>
+            
+            <div style="position:relative;background:#000;padding:30px 44px 24px;pointer-events:none">
+              <div style="color:#fff;font-size:11px;letter-spacing:.34em;text-transform:uppercase;font-weight:500">{{ ev.kick }}</div>
+              <div style="font-family:'Tenor Sans',serif;background-image:{{ ev.grad }};-webkit-background-clip:text;background-clip:text;color:transparent;font-size:{{ ev.fzF }}px;line-height:1.08;letter-spacing:.1em;text-transform:uppercase;margin-top:10px">{{ ev.name }}</div>
+              <div style="width:64px;height:2px;background:{{ ev.gold }};margin-top:12px"></div>
+            </div>
+            <div style="position:absolute;left:28px;right:28px;bottom:132px;background:rgba(255,255,255,.76);backdrop-filter:blur(3px);padding:22px 26px;pointer-events:none">
+              <div style="display:flex;gap:24px">
+                <div style="flex:1.5">
+                  <div style="font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#856C3B;font-weight:500">Event offers</div>
+                  <sc-for list="{{ offers }}" as="o" hint-placeholder-count="3"><div style="font-size:{{ fzOxs }}px;font-weight:600;margin-top:6px;line-height:1.3">{{ o }}</div></sc-for>
+                  <div style="display:flex;align-items:flex-end;gap:10px;margin-top:12px"><div style="width:64px;height:64px;background-color:#fff;background-image:{{ qrFlyer }};background-size:contain;background-repeat:no-repeat;background-position:center;border:1px solid rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:8px;letter-spacing:.12em;color:#b8b2a8">{{ qrLabel }}</div><div style="font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:#6b665e;padding-bottom:3px">Scan to RSVP</div></div>
+                </div>
+                <div style="width:150px;flex-shrink:0">
+                  <div style="font-size:12px;font-weight:500;line-height:1.45">{{ ev.dateLong }}<br>{{ ev.timeRange }}</div>
+                  <div style="font-size:11.5px;color:#6b665e;margin-top:8px;line-height:1.45"><b style="color:#141311;letter-spacing:.16em;text-transform:uppercase;font-size:10.5px">{{ ev.loc }}</b><br>{{ ev.addr1 }}<br>{{ ev.cityStateZip }}</div>
+                  <img src="uploads/SEROTONIN Logo.png" alt="Serotonin" style="height:48px;display:block;margin-top:10px">
+                </div>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ logosOn }}" hint-placeholder-val="{{ false }}">
+          <div style="min-height:52px;background:{{ ev.bg }};display:flex;align-items:center;gap:18px;padding:8px 44px;position:relative;z-index:2;margin-top:auto;flex-shrink:0">
+            <div style="font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:#6b665e;width:86px;flex-shrink:0;line-height:1.6">Featured<br>partners</div>
+            <div style="flex:1;display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:{{ logoGap }}px;overflow:hidden">
+              <sc-for list="{{ vendorLogos }}" as="v" hint-placeholder-count="0"><div style="height:{{ logoH }}px;width:{{ logoW }}px;flex:0 0 auto;background-image:url('{{ v }}');background-size:contain;background-repeat:no-repeat;background-position:center;filter:{{ logoFilter }}"></div></sc-for>
+            </div>
+          </div>
+          </sc-if>
+          <div style="height:54px;background:linear-gradient(90deg,#000 0%,#856C3B 55%,#B69141 100%);display:flex;align-items:center;padding:0 44px;position:relative;z-index:2;margin-top:{{ flyerBarMT }};flex-shrink:0"><span style="color:#fff;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;white-space:nowrap">Call {{ ev.phone }} or scan the code to RSVP</span></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;align-items:center"><span style="font-size:10.5px;color:#6b665e;flex:1">Flyer / invitation · 8.5×11 · 300 dpi</span><button onClick="{{ dlPng }}" data-asset="flyer" style="border:1px solid #141311;background:#141311;color:#fff;font-family:Jost,sans-serif;font-size:11.5px;letter-spacing:.1em;padding:7px 12px;cursor:pointer" style-hover="background:#856C3B;border-color:#856C3B">{{ dlLabelFlyerPng }}</button><button onClick="{{ dlPdf }}" data-asset="flyer" style="border:1px solid #141311;background:#fff;color:#141311;font-family:Jost,sans-serif;font-size:11.5px;letter-spacing:.1em;padding:7px 12px;cursor:pointer" style-hover="background:#F6EDDC">{{ dlLabelFlyerPdf }}</button></div>
+    </div>
+
+    <div style="width:270px;flex-shrink:0;background:#fff;border:1px solid rgba(0,0,0,.14);padding:18px 20px;display:flex;flex-direction:column;gap:16px">
+      <div style="font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#856C3B;font-weight:600">Finishing touches</div>
+      <div style="border-top:1px solid rgba(0,0,0,.1);padding-top:14px">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0"><input type="checkbox" checked="{{ invToggle }}" onChange="{{ onField }}" data-k="invOn" style="width:15px">"You are invited!" overlay</label>
+        <sc-if value="{{ invToggle }}" hint-placeholder-val="{{ false }}">
+          <input value="{{ invText }}" onInput="{{ onField }}" data-k="invText" style="margin-top:8px">
+          <div style="display:flex;gap:10px;margin-top:8px;font-size:10px;color:#6b665e;align-items:center"><span style="width:34px">Pos ←→</span><input type="range" min="2" max="80" value="{{ invX }}" onInput="{{ onField }}" data-k="invX" style="flex:1"></div>
+          <div style="display:flex;gap:10px;margin-top:4px;font-size:10px;color:#6b665e;align-items:center"><span style="width:34px">Pos ↑↓</span><input type="range" min="2" max="88" value="{{ invY }}" onInput="{{ onField }}" data-k="invY" style="flex:1"></div>
+          <div style="display:flex;gap:10px;margin-top:4px;font-size:10px;color:#6b665e;align-items:center"><span style="width:34px">Size</span><input type="range" min="5" max="20" value="{{ invS }}" onInput="{{ onField }}" data-k="invS" style="flex:1"></div>
+        </sc-if>
+        <div style="font-size:10.5px;color:#6b665e;margin-top:6px;line-height:1.45">Works on every event — toggle it on and place it anywhere on the sign and flyer with the sliders.</div><sc-if value="{{ invUnavailable }}" hint-placeholder-val="{{ false }}"><div style="font-size:10.5px;color:#8a3419;margin-top:6px;line-height:1.45">This event’s layout has no photo area for the overlay, so it won’t appear on the print pieces — it still shows on the photo social posts.</div>
+      </div>
+      <div style="border-top:1px solid rgba(0,0,0,.1);padding-top:14px">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0"><input type="checkbox" checked="{{ logosToggle }}" onChange="{{ onField }}" data-k="logosOn" style="width:15px">Vendor logo strip</label>
+        <sc-if value="{{ logosToggle }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;margin-top:8px;align-items:center"><span style="font-size:10px;color:#6b665e">Treatment</span><select value="{{ logoColor }}" onChange="{{ onField }}" data-k="logoColor" style="flex:1;padding:5px 8px;font-size:12px"><option value="Black">Black</option><option value="White">White</option></select></div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px"><sc-for list="{{ vendorOpts }}" as="vo" hint-placeholder-count="6"><div onClick="{{ toggleVendor }}" data-v="{{ vo.id }}" title="{{ vo.id }}" style="width:62px;height:30px;border:1.5px solid {{ vo.border }};background-color:#fff;background-image:url('{{ vo.src }}');background-size:80% auto;background-repeat:no-repeat;background-position:center;cursor:pointer;opacity:{{ vo.op }}" style-hover="border-color:#B69141;opacity:1"></div></sc-for></div>
+        <div style="font-size:10.5px;color:#6b665e;margin-top:4px">Tap a vendor to add or remove it from the strip. The event’s featured services pick the defaults.</div>
+        <sc-if value="{{ stripEmpty }}" hint-placeholder-val="{{ false }}"><div style="font-size:10.5px;color:#a33329;font-weight:600;margin-top:4px">The strip is on but empty — tap vendors above (or upload a logo) and it appears on the sign and flyer.</div></sc-if>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><sc-for list="{{ vendorUploadThumbs }}" as="vu" hint-placeholder-count="0"><div style="position:relative;width:56px;height:34px;border:1px solid rgba(0,0,0,.2);background-image:url('{{ vu.src }}');background-size:contain;background-repeat:no-repeat;background-position:center"><button onClick="{{ removeVendorLogo }}" data-i="{{ vu.i }}" style="position:absolute;top:-7px;right:-7px;width:16px;height:16px;border:none;background:#141311;color:#fff;font-size:9px;line-height:1;cursor:pointer;padding:0">✕</button></div></sc-for></div><label style="display:inline-block;border:1px solid #141311;background:#fff;color:#141311;font-size:11px;letter-spacing:.08em;padding:7px 10px;cursor:pointer;margin:8px 0 0;text-transform:none;font-weight:400;font-family:Jost,sans-serif" style-hover="background:#F6EDDC">+ Upload sponsor / partner logo<input type="file" accept="image/png,image/svg+xml" onChange="{{ onVendorUpload }}" style="display:none"></label><div style="font-size:10.5px;color:#6b665e;margin-top:6px;line-height:1.45">One-color per vendor approval. Transparent PNG or SVG only — JPEGs render as a white box and are rejected. Print-friendly auto-flips white → black.</div></sc-if>
+      </div>
+      <div style="border-top:1px solid rgba(0,0,0,.1);padding-top:14px">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0"><input type="checkbox" checked="{{ printFriendly }}" onChange="{{ onField }}" data-k="printFriendly" style="width:15px">Print-friendly (saves ink)</label>
+        <div style="font-size:10.5px;color:#6b665e;margin-top:6px;line-height:1.45">Drops the tinted ground to white for the office printer. Black headers stay.</div>
+      </div>
+      <details style="border-top:1px solid rgba(0,0,0,.1);padding-top:12px">
+        <summary style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8a3419;font-weight:600;cursor:pointer">⚠ Before you print</summary>
+        <div style="display:flex;flex-direction:column;gap:7px;margin-top:10px">
+          <sc-for list="{{ compliance }}" as="c" hint-placeholder-count="4"><div style="font-size:11px;color:#5a554d;line-height:1.5;border-left:2px solid #B69141;padding-left:8px">{{ c }}</div></sc-for>
+        </div>
+      </details>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 04 · SOCIAL ===== -->
+<div id="sec-04" data-screen-label="04 Social" style="margin-top:56px">
+  <div style="border-bottom:2px solid #141311;padding-bottom:12px">
+    <div style="font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:#856C3B;font-weight:500">04 · The Social Club</div>
+    <div style="font-family:'Tenor Sans',serif;font-size:27px;letter-spacing:.12em;text-transform:uppercase;margin-top:6px">Feed, story &amp; the final-week countdown</div>
+  </div>
+  <div style="background:#F6EDDC;padding:12px 16px;margin-top:16px;font-size:12.5px;line-height:1.55;max-width:860px"><b>Partners &amp; sponsors:</b> there’s no room for partner names on the graphics themselves — instead, post <b>collaborative posts</b> (Instagram Collab invites) with each partner and sponsor in addition to these event posts. Every collab puts the event in front of their whole audience, which is the entire point.</div>
+  <div style="background:#fff;border:1px solid rgba(0,0,0,.14);padding:16px 18px;margin-top:14px;max-width:430px">
+    <div style="font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#856C3B;font-weight:600">Add Text to Social Graphics</div>
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:12px 0 0"><input type="checkbox" checked="{{ sInvOn }}" onChange="{{ onField }}" data-k="sInvOn" style="width:15px">"You are invited!" / custom text on the social images</label>
+    <div style="display:flex;gap:14px;margin-top:12px;align-items:center;flex-wrap:wrap"><span style="letter-spacing:.2em;text-transform:uppercase;color:#856C3B;font-weight:600;font-size:10.5px">CTA</span><label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;text-transform:none;letter-spacing:0;font-size:12.5px;color:#141311;font-weight:400"><input type="radio" checked="{{ ctaIsBio }}" onChange="{{ setCta }}" data-v="bio" style="width:14px">Link in Bio (IG)</label><label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;text-transform:none;letter-spacing:0;font-size:12.5px;color:#141311;font-weight:400"><input type="radio" checked="{{ ctaIsFb }}" onChange="{{ setCta }}" data-v="comments" style="width:14px">Link in Comments (FB)</label></div>
+    <div style="font-size:10.5px;color:#6b665e;margin-top:4px">Switch, download, switch back — one version for IG, one for FB.</div>
+    <sc-if value="{{ sInvOn }}" hint-placeholder-val="{{ false }}">
+      <input value="{{ sInvText }}" onInput="{{ onField }}" data-k="sInvText" style="margin-top:8px">
+      <div style="display:flex;gap:10px;margin-top:8px;font-size:10px;color:#6b665e;align-items:center"><span style="width:34px">Pos ←→</span><input type="range" min="2" max="80" value="{{ sInvX }}" onInput="{{ onField }}" data-k="sInvX" style="flex:1"></div>
+      <div style="display:flex;gap:10px;margin-top:4px;font-size:10px;color:#6b665e;align-items:center"><span style="width:34px">Pos ↑↓</span><input type="range" min="2" max="85" value="{{ sInvY }}" onInput="{{ onField }}" data-k="sInvY" style="flex:1"></div>
+      <div style="display:flex;gap:10px;margin-top:4px;font-size:10px;color:#6b665e;align-items:center"><span style="width:34px">Size</span><input type="range" min="5" max="22" value="{{ sInvS }}" onInput="{{ onField }}" data-k="sInvS" style="flex:1"></div>
+    </sc-if>
+    <div style="font-size:10.5px;color:#6b665e;margin-top:8px;line-height:1.45">Applies to the IG feed, story and Facebook post — independent of the Print Shop overlay.</div>
+  </div>
+  <div style="display:flex;gap:22px;margin-top:20px;flex-wrap:wrap;align-items:flex-start">
+    <!-- IG FEED -->
+    <div>
+      <div style="width:346px;height:346px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.25)">
+        <div id="asset-ig" style="width:1080px;height:1080px;transform:scale(0.32);transform-origin:top left;background:#fff;font-family:Jost,sans-serif;display:flex;flex-direction:column;position:relative"><sc-if value="{{ sInvOn }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:{{ sInvX }}%;top:{{ sInvY }}%;font-family:'Great Vibes',cursive;font-size:{{ sInvFzI }}px;background:linear-gradient(105deg,#B08A45 0%,#DFBA6C 30%,#FBEFC3 50%,#DFBA6C 68%,#B08A45 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 14px rgba(0,0,0,.55));transform:rotate(-5deg);pointer-events:none;white-space:nowrap;z-index:6">{{ sInvText }}</div></sc-if>
+          <sc-if value="{{ ev.igBand }}" hint-placeholder-val="{{ false }}">
+            <div style="height:96px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 48px">
+              <img src="uploads/Serotonin_Logo_Linear.png" alt="Serotonin" style="height:46px;display:block">
+              <span style="font-size:17px;letter-spacing:.24em;text-transform:uppercase;color:#856C3B;font-weight:500">{{ ev.loc }}</span>
+            </div>
+            <div style="flex:1;position:relative;background-image:{{ ev.photoCss }};background-size:cover;background-position:{{ photoPos }}"><sc-if value="{{ ev.isStock }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;bottom:16px;left:16px;background:rgba(0,0,0,.68);color:#fff;font-size:15px;letter-spacing:.14em;text-transform:uppercase;padding:6px 14px">Stock image — upload your own</div></sc-if></div>
+            <div style="background:#000;padding:40px 48px 34px">
+              <div style="color:#fff;font-size:16px;letter-spacing:.32em;text-transform:uppercase;font-weight:500">{{ ev.kick }}</div>
+              <div style="font-family:'Tenor Sans',serif;background-image:{{ ev.grad }};-webkit-background-clip:text;background-clip:text;color:transparent;font-size:{{ ev.fzI }}px;line-height:1.08;letter-spacing:.1em;text-transform:uppercase;margin-top:12px">{{ ev.name }}</div>
+              <div style="display:flex;align-items:baseline;justify-content:space-between;margin-top:16px">
+                <span style="color:rgba(255,255,255,.85);font-size:21px;font-weight:500">{{ ev.igLine }}</span>
+                <span style="color:{{ ev.gold }};font-size:16px;letter-spacing:.22em;text-transform:uppercase;font-weight:500">{{ socialCtaShort }}</span>
+              </div>
+            </div>
+            <div style="height:18px;background:linear-gradient(90deg,#000 0%,#856C3B 55%,#B69141 100%)"></div>
+          </sc-if>
+          <sc-if value="{{ ev.igOverlay }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;inset:0;background-image:{{ ev.photoCss }};background-size:cover;background-position:{{ photoPos }}"></div>
+            
+            <div style="position:relative;height:96px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 48px;pointer-events:none">
+              <img src="uploads/Serotonin_Logo_Linear.png" alt="Serotonin" style="height:46px;display:block">
+              <span style="font-size:17px;letter-spacing:.24em;text-transform:uppercase;color:#856C3B;font-weight:500">{{ ev.loc }}</span>
+            </div>
+            <sc-if value="{{ ev.isStock }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:116px;left:16px;background:rgba(0,0,0,.68);color:#fff;font-size:15px;letter-spacing:.14em;text-transform:uppercase;padding:6px 14px;z-index:4">Stock image — upload your own</div></sc-if>
+            <div style="position:absolute;left:0;right:0;bottom:0;background:linear-gradient(90deg,#000 0%,#856C3B 75%,#B69141 100%);padding:36px 48px 32px;pointer-events:none">
+              <div style="color:#fff;font-size:16px;letter-spacing:.32em;text-transform:uppercase;font-weight:500">{{ ev.kick }}</div>
+              <div style="font-family:'Tenor Sans',serif;color:#fff;font-size:{{ ev.fzI }}px;line-height:1.08;letter-spacing:.1em;text-transform:uppercase;margin-top:12px">{{ ev.name }}</div>
+              <div style="display:flex;align-items:baseline;justify-content:space-between;margin-top:14px">
+                <span style="color:rgba(255,255,255,.9);font-size:21px;font-weight:500">{{ ev.igLine }}</span>
+                <span style="color:#fff;font-size:16px;letter-spacing:.22em;text-transform:uppercase;font-weight:500">{{ socialCtaShort }}</span>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;align-items:center"><span style="font-size:10.5px;color:#6b665e;flex:1">IG feed · 1080×1080</span><button onClick="{{ dlPng }}" data-asset="ig" style="border:1px solid #141311;background:#141311;color:#fff;font-family:Jost,sans-serif;font-size:11.5px;letter-spacing:.1em;padding:7px 12px;cursor:pointer" style-hover="background:#856C3B;border-color:#856C3B">{{ dlLabelIg }}</button></div>
+    </div>
+    <!-- STORY -->
+    <div>
+      <div style="width:216px;height:384px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.25)">
+        <div id="asset-story" style="width:1080px;height:1920px;transform:scale(0.2);transform-origin:top left;background:#000;font-family:Jost,sans-serif;display:flex;flex-direction:column;position:relative"><sc-if value="{{ sInvOn }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:{{ sInvX }}%;top:{{ sInvY }}%;font-family:'Great Vibes',cursive;font-size:{{ sInvFzS }}px;background:linear-gradient(105deg,#B08A45 0%,#DFBA6C 30%,#FBEFC3 50%,#DFBA6C 68%,#B08A45 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 14px rgba(0,0,0,.55));transform:rotate(-5deg);pointer-events:none;white-space:nowrap;z-index:6">{{ sInvText }}</div></sc-if>
+          <div style="height:130px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 52px">
+            <img src="uploads/Serotonin_Logo_Linear.png" alt="Serotonin" style="height:52px;display:block">
+            <span style="font-size:19px;letter-spacing:.24em;text-transform:uppercase;color:#856C3B;font-weight:500">{{ ev.loc }}</span>
+          </div>
+          <div style="flex:1;position:relative;background-image:{{ ev.photoCss }};background-size:cover;background-position:{{ photoPos }}">
+            
+            <sc-if value="{{ ev.isStock }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;bottom:18px;left:18px;background:rgba(0,0,0,.68);color:#fff;font-size:16px;letter-spacing:.14em;text-transform:uppercase;padding:7px 15px">Stock image — upload your own</div></sc-if>
+          </div>
+          <div style="background:#000;padding:52px 52px 44px">
+            <div style="color:#fff;font-size:19px;letter-spacing:.32em;text-transform:uppercase;font-weight:500">{{ ev.kick }}</div>
+            <div style="font-family:'Tenor Sans',serif;background-image:{{ ev.grad }};-webkit-background-clip:text;background-clip:text;color:transparent;font-size:{{ ev.fzS }}px;line-height:1.08;letter-spacing:.1em;text-transform:uppercase;margin-top:16px">{{ ev.name }}</div>
+            <div style="color:rgba(255,255,255,.88);font-size:26px;font-weight:500;margin-top:18px">{{ ev.dateWordy }} · {{ ev.timeShort }}</div>
+            <div style="color:{{ ev.gold }};font-size:26px;letter-spacing:.22em;text-transform:uppercase;font-weight:600;margin-top:26px">{{ socialCtaLong }}</div>
+          </div>
+          <div style="height:26px;background:linear-gradient(90deg,#000 0%,#856C3B 55%,#B69141 100%)"></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;align-items:center"><span style="font-size:10.5px;color:#6b665e;flex:1">IG story · 1080×1920</span><button onClick="{{ dlPng }}" data-asset="story" style="border:1px solid #141311;background:#141311;color:#fff;font-family:Jost,sans-serif;font-size:11.5px;letter-spacing:.1em;padding:7px 12px;cursor:pointer" style-hover="background:#856C3B;border-color:#856C3B">{{ dlLabelStory }}</button></div>
+    </div>
+    <!-- FB POST -->
+    <div>
+      <div style="width:384px;height:202px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.25)">
+        <div id="asset-fb" style="width:1200px;height:630px;transform:scale(0.32);transform-origin:top left;background:#000;font-family:Jost,sans-serif;display:flex;position:relative"><sc-if value="{{ sInvOn }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:{{ sInvX }}%;top:{{ sInvY }}%;font-family:'Great Vibes',cursive;font-size:{{ sInvFzF }}px;background:linear-gradient(105deg,#B08A45 0%,#DFBA6C 30%,#FBEFC3 50%,#DFBA6C 68%,#B08A45 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 14px rgba(0,0,0,.55));transform:rotate(-5deg);pointer-events:none;white-space:nowrap;z-index:6">{{ sInvText }}</div></sc-if>
+          <div style="width:46%;background:#000;padding:44px 46px;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box">
+            <div style="color:#fff;font-size:14px;letter-spacing:.3em;text-transform:uppercase;font-weight:500">{{ ev.kick }}</div>
+            <div style="font-family:'Tenor Sans',serif;background-image:{{ ev.grad }};-webkit-background-clip:text;background-clip:text;color:transparent;font-size:{{ ev.fzE }}px;line-height:1.1;letter-spacing:.09em;text-transform:uppercase;margin-top:14px">{{ ev.name }}</div>
+            <div style="width:64px;height:3px;background:{{ ev.gold }};margin-top:18px"></div>
+            <div style="color:rgba(255,255,255,.88);font-size:19px;margin-top:18px;font-weight:500">{{ ev.dateWordy }} · {{ ev.timeRange }}</div>
+            <div style="color:{{ ev.gold }};font-size:15px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;margin-top:12px">Serotonin Centers {{ ev.loc }}</div>
+          </div>
+          <div style="flex:1;position:relative;background-image:{{ ev.photoCss }};background-size:cover;background-position:{{ photoPos }}"><sc-if value="{{ ev.isStock }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;bottom:14px;right:14px;background:rgba(0,0,0,.68);color:#fff;font-size:13px;letter-spacing:.14em;text-transform:uppercase;padding:5px 12px">Stock image — upload your own</div></sc-if></div>
+          <div style="position:absolute;left:0;right:0;bottom:0;height:16px;background:linear-gradient(90deg,#000 0%,#856C3B 55%,#B69141 100%)"></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;align-items:center"><span style="font-size:10.5px;color:#6b665e;flex:1">FB post · 1200×630</span><button onClick="{{ dlPng }}" data-asset="fb" style="border:1px solid #141311;background:#141311;color:#fff;font-family:Jost,sans-serif;font-size:11.5px;letter-spacing:.1em;padding:7px 12px;cursor:pointer" style-hover="background:#856C3B;border-color:#856C3B">{{ dlLabelFb }}</button></div>
+      <!-- COUNTDOWN -->
+      <div style="display:flex;gap:10px;margin-top:18px">
+        <sc-for list="{{ countdown }}" as="cd" hint-placeholder-count="3">
+          <div>
+            <div style="width:118px;height:210px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.22)">
+              <div id="{{ cd.domId }}" style="width:1080px;height:1920px;transform:scale(0.1093);transform-origin:top left;background:#000;font-family:Jost,sans-serif;position:relative;display:flex;flex-direction:column">
+                <div style="position:absolute;inset:0;background-image:{{ ev.photoCss }};background-size:cover;background-position:{{ photoPos }};opacity:.42"></div>
+                <div style="position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 80px">
+                  <div style="color:#fff;font-size:36px;letter-spacing:.26em;text-transform:uppercase;font-weight:500">{{ ev.name }}</div>
+                  <div style="font-family:'Tenor Sans',serif;background-image:linear-gradient(105deg,#BE9A52 0%,#DFBA6C 28%,#FBEFC3 50%,#DFBA6C 64%,#B08A45 100%);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:{{ cd.fz }}px;line-height:1.05;letter-spacing:.08em;text-transform:uppercase;margin-top:30px">{{ cd.label }}</div>
+                  <div style="width:90px;height:3px;background:#DFBA6C;margin-top:36px"></div>
+                  <div style="color:rgba(255,255,255,.95);font-size:46px;margin-top:34px;font-weight:500">{{ ev.dateWordy }} · {{ ev.timeShort }}</div>
+                  <div style="color:#DFBA6C;font-size:34px;letter-spacing:.22em;text-transform:uppercase;margin-top:22px;font-weight:600">{{ socialCtaLong }}</div>
+                </div>
+                <div style="position:relative;height:26px;background:linear-gradient(90deg,#000 0%,#856C3B 55%,#B69141 100%)"></div>
+              </div>
+            </div>
+            <button onClick="{{ dlPng }}" data-asset="{{ cd.key }}" style="width:118px;border:1px solid #141311;background:#fff;color:#141311;font-family:Jost,sans-serif;font-size:10px;letter-spacing:.08em;padding:5px 4px;cursor:pointer;margin-top:6px" style-hover="background:#F6EDDC">↓ {{ cd.label }}</button>
+          </div>
+        </sc-for>
+      </div>
+      <div style="font-size:10.5px;color:#6b665e;margin-top:6px">Final-week countdown stories — post daily, D−3 → D−1.</div>
+    </div>
+    <!-- CAPTIONS -->
+    <div style="flex:1;min-width:280px;background:#fff;border:1px solid rgba(0,0,0,.14);padding:18px 20px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#856C3B;font-weight:600">Caption &amp; hashtags</div><button onClick="{{ onCopy }}" data-copy="caption" style="border:1px solid #141311;background:#141311;color:#fff;font-family:Jost,sans-serif;font-size:11px;letter-spacing:.08em;padding:6px 11px;cursor:pointer" style-hover="background:#856C3B;border-color:#856C3B">{{ copyLabelCaption }}</button></div>
+      <textarea rows="9" value="{{ caption }}" onInput="{{ onField }}" data-k="caption" style="margin-top:12px;font-size:12.5px"></textarea>
+      <button onClick="{{ resetOffer }}" data-k="caption" style="border:none;background:none;color:#856C3B;font-size:11px;cursor:pointer;font-family:Jost,sans-serif;padding:6px 0 0">↺ Reset to generated caption</button>
+      <div style="font-size:11px;color:#6b665e;margin-top:10px;line-height:1.5">Local tags are generated from your city — generic hashtags waste the slot. RSVP link goes in your bio for the run.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 05 · FACEBOOK EVENT ===== -->
+<div id="sec-05" data-screen-label="05 Facebook event" style="margin-top:56px">
+  <div style="border-bottom:2px solid #141311;padding-bottom:12px">
+    <div style="font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:#856C3B;font-weight:500">05 · Facebook event</div>
+    <div style="font-family:'Tenor Sans',serif;font-size:27px;letter-spacing:.12em;text-transform:uppercase;margin-top:6px">Cover + copy, paste in order</div>
+  </div>
+  <div style="display:flex;gap:22px;margin-top:20px;flex-wrap:wrap;align-items:flex-start">
+    <div>
+      <div style="width:461px;height:241px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.25)">
+        <div id="asset-cover" style="width:1920px;height:1005px;transform:scale(0.24);transform-origin:top left;background:#000;font-family:Jost,sans-serif;position:relative">
+          <div style="position:absolute;inset:0;background-image:{{ ev.photoCss }};background-size:cover;background-position:{{ photoPos }};opacity:.55"></div>
+          <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.88) 0%,rgba(0,0,0,.55) 45%,rgba(0,0,0,.1) 100%)"></div>
+          <div style="position:absolute;left:19%;top:50%;transform:translateY(-50%);max-width:900px">
+            <div style="color:#fff;font-size:24px;letter-spacing:.32em;text-transform:uppercase;font-weight:500">{{ ev.kick }}</div>
+            <div style="font-family:'Tenor Sans',serif;background-image:{{ ev.grad }};-webkit-background-clip:text;background-clip:text;color:transparent;font-size:{{ ev.fzC }}px;line-height:1.08;letter-spacing:.09em;text-transform:uppercase;margin-top:20px">{{ ev.name }}</div>
+            <div style="width:90px;height:4px;background:{{ ev.gold }};margin-top:26px"></div>
+            <div style="color:rgba(255,255,255,.92);font-size:34px;margin-top:26px;font-weight:500">{{ ev.dateLong }} · {{ ev.timeRange }}</div>
+            <div style="color:{{ ev.gold }};font-size:24px;letter-spacing:.18em;text-transform:uppercase;font-weight:500;margin-top:14px">Serotonin Centers {{ ev.loc }}</div>
+          </div>
+          <div style="position:absolute;left:0;right:0;bottom:0;height:22px;background:linear-gradient(90deg,#000 0%,#856C3B 55%,#B69141 100%)"></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;align-items:center"><span style="font-size:10.5px;color:#6b665e;flex:1">Event cover · 1920×1005 · type inside the safe area</span><button onClick="{{ dlPng }}" data-asset="cover" style="border:1px solid #141311;background:#141311;color:#fff;font-family:Jost,sans-serif;font-size:11.5px;letter-spacing:.1em;padding:7px 12px;cursor:pointer" style-hover="background:#856C3B;border-color:#856C3B">{{ dlLabelCover }}</button></div>
+      <div style="background:#F6EDDC;padding:12px 14px;margin-top:14px;font-size:12px;line-height:1.55;max-width:440px"><b>Directions:</b> go to your Facebook Business Page (not your personal one) and navigate to Events → Create a new event. Add co-hosts (your partners and vendors) so they can share the event with their audiences as well.</div>
+    </div>
+    <div style="flex:1;min-width:300px;background:#fff;border:1px solid rgba(0,0,0,.14);padding:18px 20px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#856C3B;font-weight:600">Event copy</div><button onClick="{{ onCopy }}" data-copy="fbevent" style="border:1px solid #141311;background:#141311;color:#fff;font-family:Jost,sans-serif;font-size:11px;letter-spacing:.08em;padding:6px 11px;cursor:pointer" style-hover="background:#856C3B;border-color:#856C3B">{{ copyLabelFbevent }}</button></div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;font-size:12.5px">
+        <sc-for list="{{ fbFields }}" as="ff" hint-placeholder-count="6"><div><label>{{ ff.label }}</label><div style="background:#F4F2EE;padding:8px 11px;line-height:1.5;white-space:pre-wrap">{{ ff.value }}</div></div></sc-for>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 06 · WEB FORM ===== -->
+<div id="sec-06" data-screen-label="06 Web form" style="margin-top:56px">
+  <div style="border-bottom:2px solid #141311;padding-bottom:12px">
+    <div style="font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:#856C3B;font-weight:500">06 · GHL web form</div>
+    <div style="font-family:'Tenor Sans',serif;font-size:27px;letter-spacing:.12em;text-transform:uppercase;margin-top:6px">A header image for your existing form</div>
+    <div style="font-size:12.5px;color:#6b665e;margin-top:6px;max-width:640px;line-height:1.5">Your GHL form is already built — download this event header and use it to replace the static header on the webform you duplicate for this event.</div>
+  </div>
+  <div style="display:flex;gap:22px;margin-top:20px;flex-wrap:wrap;align-items:flex-start">
+    <div>
+      <div style="width:432px;height:144px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.25)">
+        <div id="asset-formhead" style="width:1200px;height:400px;transform:scale(0.36);transform-origin:top left;background:#000;font-family:Jost,sans-serif;display:flex;position:relative">
+          <div style="width:58%;padding:40px 46px;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box">
+            <div style="color:#fff;font-size:14px;letter-spacing:.3em;text-transform:uppercase;font-weight:500">{{ ev.kick }}</div>
+            <div style="font-family:'Tenor Sans',serif;background-image:{{ ev.grad }};-webkit-background-clip:text;background-clip:text;color:transparent;font-size:{{ ev.fzFH }}px;line-height:1.08;letter-spacing:.09em;text-transform:uppercase;margin-top:12px">{{ ev.name }}</div>
+            <div style="color:rgba(255,255,255,.88);font-size:17px;margin-top:12px;font-weight:500">{{ ev.dateWordy }} · {{ ev.timeRange }} · {{ ev.loc }}</div>
+          </div>
+          <div style="flex:1;background-image:{{ ev.photoCss }};background-size:cover;background-position:{{ photoPos }}"></div>
+          <div style="position:absolute;left:0;right:0;bottom:0;height:14px;background:linear-gradient(90deg,#000 0%,#856C3B 55%,#B69141 100%)"></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;align-items:center"><span style="font-size:10.5px;color:#6b665e;flex:1">Form header · 1200×400</span><button onClick="{{ dlPng }}" data-asset="formhead" style="border:1px solid #141311;background:#141311;color:#fff;font-family:Jost,sans-serif;font-size:11.5px;letter-spacing:.1em;padding:7px 12px;cursor:pointer" style-hover="background:#856C3B;border-color:#856C3B">{{ dlLabelFormhead }}</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 07 · EMAILS ===== -->
+<div id="sec-07" data-screen-label="07 Emails" style="margin-top:56px">
+  <div style="border-bottom:2px solid #141311;padding-bottom:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+    <div>
+      <div style="font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:#856C3B;font-weight:500">07 · Emails</div>
+      <div style="font-family:'Tenor Sans',serif;font-size:27px;letter-spacing:.12em;text-transform:uppercase;margin-top:6px">Three sends, already merged</div>
+    </div>
+    <div style="font-size:12px;color:#6b665e;max-width:400px;line-height:1.5">"Copy HTML for GHL" keeps <b style="font-family:monospace;font-size:11px">{{ ghlToken }}</b> as a GHL merge field — paste into the builder’s code view and GHL fills the name at send. Upload the header PNG below into the builder first.</div>
+  </div>
+  <div style="display:flex;gap:22px;margin-top:20px;flex-wrap:wrap;align-items:flex-start">
+    <div>
+      <div style="width:432px;height:216px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.25)">
+        <div id="asset-emailhead" style="width:1200px;height:600px;transform:scale(0.36);transform-origin:top left;background:#fff;font-family:Jost,sans-serif;display:flex;flex-direction:column">
+          <div style="height:78px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;border-bottom:1px solid rgba(0,0,0,.12)">
+            <img src="uploads/Serotonin_Logo_Linear.png" alt="Serotonin" style="height:40px;display:block">
+            <span style="font-size:15px;letter-spacing:.3em;text-transform:uppercase;color:#856C3B;font-weight:500">{{ ev.loc }}</span>
+          </div>
+          <div style="flex:1;display:flex">
+            <div style="width:46%;background:#000;padding:40px 48px;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box">
+              <div style="color:#fff;font-size:15px;letter-spacing:.32em;text-transform:uppercase;font-weight:500">{{ ev.kick }}</div>
+              <div style="font-family:'Tenor Sans',serif;background-image:{{ ev.grad }};-webkit-background-clip:text;background-clip:text;color:transparent;font-size:{{ ev.fzE }}px;line-height:1.1;letter-spacing:.1em;text-transform:uppercase;margin-top:16px">{{ ev.name }}</div>
+              <div style="width:70px;height:3px;background:{{ ev.gold }};margin-top:20px"></div>
+              <div style="color:rgba(255,255,255,.85);font-size:19px;margin-top:20px;font-weight:500">{{ ev.dateWordy }} · {{ ev.timeRange }}</div>
+              <div style="height:52px;background:linear-gradient(90deg,#000 0%,#856C3B 45%,#B69141 100%);border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;padding:0 22px;margin-top:26px;align-self:flex-start"><span style="color:#fff;font-size:15px;letter-spacing:.22em;text-transform:uppercase;font-weight:500">RSVP below</span></div>
+            </div>
+            <div style="flex:1;position:relative;background-image:{{ ev.photoCss }};background-size:cover;background-position:{{ photoPos }}"><sc-if value="{{ ev.isStock }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;bottom:14px;right:14px;background:rgba(0,0,0,.68);color:#fff;font-size:13px;letter-spacing:.14em;text-transform:uppercase;padding:5px 12px">Stock image — upload your own</div></sc-if></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;align-items:center"><span style="font-size:10.5px;color:#6b665e;flex:1">Email header · 1200×600</span><button onClick="{{ dlPng }}" data-asset="emailhead" style="border:1px solid #141311;background:#141311;color:#fff;font-family:Jost,sans-serif;font-size:11.5px;letter-spacing:.1em;padding:7px 12px;cursor:pointer" style-hover="background:#856C3B;border-color:#856C3B">{{ dlLabelEmailhead }}</button></div>
+    </div>
+    <div style="flex:1;min-width:320px;display:flex;flex-direction:column;gap:16px">
+      <sc-for list="{{ emails }}" as="e" hint-placeholder-count="3">
+        <div style="background:#fff;border:1px solid rgba(0,0,0,.14);padding:18px 20px">
+          <div style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap">
+            <span style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;background:#141311;color:#DFBA6C;padding:3px 9px;font-weight:500">{{ e.code }}</span>
+            <span style="font-size:13px;font-weight:600">{{ e.label }}</span>
+            <span style="font-size:11.5px;color:#856C3B;letter-spacing:.1em">{{ e.when }}</span>
+          </div>
+          <div style="margin-top:12px"><label>Subject</label><div style="font-size:13.5px;font-weight:600">{{ e.subject }}</div></div>
+          <div style="margin-top:10px"><label>Body</label>
+            <sc-if value="{{ e.editing }}" hint-placeholder-val="{{ false }}"><textarea rows="10" value="{{ e.body }}" onInput="{{ onEditBody }}" data-edit="{{ e.key }}" style="font-size:12.5px"></textarea></sc-if>
+            <sc-if value="{{ e.notEditing }}" hint-placeholder-val="{{ true }}"><div style="background:#F4F2EE;padding:10px 13px;font-size:12.5px;line-height:1.55;white-space:pre-wrap;max-height:220px;overflow-y:auto">{{ e.body }}</div></sc-if>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+            <button onClick="{{ onCopy }}" data-copy="{{ e.copyHtmlKey }}" style="border:1px solid #141311;background:#141311;color:#fff;font-family:Jost,sans-serif;font-size:11px;letter-spacing:.08em;padding:6px 11px;cursor:pointer" style-hover="background:#856C3B;border-color:#856C3B">{{ e.copyHtmlLabel }}</button>
+            <button onClick="{{ onCopy }}" data-copy="{{ e.copyTxtKey }}" style="border:1px solid #141311;background:#fff;color:#141311;font-family:Jost,sans-serif;font-size:11px;letter-spacing:.08em;padding:6px 11px;cursor:pointer" style-hover="background:#F6EDDC">{{ e.copyTxtLabel }}</button>
+            <button onClick="{{ onEdit }}" data-edit="{{ e.key }}" style="border:1px solid #cfcbc3;background:#fff;color:#141311;font-family:Jost,sans-serif;font-size:11px;letter-spacing:.08em;padding:6px 11px;cursor:pointer" style-hover="background:#F6EDDC">{{ e.editLabel }}</button>
+            <sc-if value="{{ e.edited }}" hint-placeholder-val="{{ false }}"><button onClick="{{ onResetEdit }}" data-edit="{{ e.key }}" style="border:none;background:none;color:#856C3B;font-family:Jost,sans-serif;font-size:11px;cursor:pointer">↺ Reset to original</button></sc-if>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 08 · SMS ===== -->
+<div id="sec-08" data-screen-label="08 SMS" style="margin-top:56px">
+  <div style="border-bottom:2px solid #141311;padding-bottom:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+    <div>
+      <div style="font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:#856C3B;font-weight:500">08 · SMS</div>
+      <div style="font-family:'Tenor Sans',serif;font-size:27px;letter-spacing:.12em;text-transform:uppercase;margin-top:6px">{{ smsTitle }}</div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center"><span style="font-size:12px;color:#6b665e">Send 9 AM–12 PM at an odd minute. Never shorten the URL — cut copy, not the link.</span><button onClick="{{ onCopy }}" data-copy="allsms" style="border:1px solid #141311;background:#141311;color:#fff;font-family:Jost,sans-serif;font-size:11.5px;letter-spacing:.08em;padding:8px 14px;cursor:pointer;white-space:nowrap" style-hover="background:#856C3B;border-color:#856C3B">{{ copyLabelAllsms }}</button></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:20px">
+    <sc-for list="{{ sms }}" as="s" hint-placeholder-count="4">
+      <div style="background:#fff;border:1px solid rgba(0,0,0,.14);padding:16px 18px;opacity:{{ s.opacity }}">
+        <div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap">
+          <span style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;background:#141311;color:#DFBA6C;padding:3px 9px;font-weight:500">{{ s.code }}</span>
+          <span style="font-size:12px;color:#856C3B;letter-spacing:.08em">{{ s.when }}</span>
+          <span style="margin-left:auto;font-size:11.5px;font-weight:600;color:{{ s.countColor }}">{{ s.count }}/160</span>
+        </div>
+        <sc-if value="{{ s.skip }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#8a3419;margin-top:10px">Partnership mode: skipped — the center isn’t texting the partner’s list.</div></sc-if>
+        <sc-if value="{{ s.show }}" hint-placeholder-val="{{ true }}">
+          <sc-if value="{{ s.editing }}" hint-placeholder-val="{{ false }}"><textarea rows="4" value="{{ s.text }}" onInput="{{ onEditBody }}" data-edit="{{ s.key }}" style="margin-top:10px;font-size:12.5px"></textarea></sc-if>
+          <sc-if value="{{ s.notEditing }}" hint-placeholder-val="{{ true }}"><div style="background:#F4F2EE;padding:10px 13px;font-size:12.5px;line-height:1.55;margin-top:10px;word-break:break-word">{{ s.text }}</div></sc-if>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button onClick="{{ onCopy }}" data-copy="{{ s.key }}" style="border:1px solid #141311;background:#141311;color:#fff;font-family:Jost,sans-serif;font-size:11px;letter-spacing:.08em;padding:6px 11px;cursor:pointer" style-hover="background:#856C3B;border-color:#856C3B">{{ s.copyLabel }}</button>
+            <button onClick="{{ onEdit }}" data-edit="{{ s.key }}" style="border:1px solid #cfcbc3;background:#fff;font-family:Jost,sans-serif;font-size:11px;letter-spacing:.08em;padding:6px 11px;cursor:pointer" style-hover="background:#F6EDDC">{{ s.editLabel }}</button>
+            <sc-if value="{{ s.edited }}" hint-placeholder-val="{{ false }}"><button onClick="{{ onResetEdit }}" data-edit="{{ s.key }}" style="border:none;background:none;color:#856C3B;font-family:Jost,sans-serif;font-size:11px;cursor:pointer">↺ Reset</button></sc-if>
+          </div>
+        </sc-if>
+      </div>
+    </sc-for>
+  </div>
+</div>
+
+<!-- ===== 09 · RAFFLE SIGNS ===== -->
+<div id="sec-09" data-screen-label="09 Raffle signs" style="margin-top:56px">
+  <div style="border-bottom:2px solid #141311;padding-bottom:12px">
+    <div style="font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:#856C3B;font-weight:500">09 · Raffle signs</div>
+    <div style="font-family:'Tenor Sans',serif;font-size:27px;letter-spacing:.12em;text-transform:uppercase;margin-top:6px">One sign per prize</div>
+    <div style="font-size:12px;color:#6b665e;margin-top:8px;max-width:640px;line-height:1.55">Build a sign for every prize on the raffle table — partner logo or typed name up top, the prize in the middle, your photos at the bottom. Print it, save it to your signs below, then start the next one. White ground, 8.5 × 11, made for the office printer.</div>
+  </div>
+  <div style="display:flex;gap:24px;margin-top:20px;flex-wrap:wrap;align-items:flex-start">
+    <div>
+      <div style="display:flex;gap:6px;margin-bottom:10px">
+        <sc-for list="{{ rafLayouts }}" as="rl" hint-placeholder-count="2">
+          <div onClick="{{ setRafLayout }}" data-v="{{ rl.id }}" style="border:1px solid {{ rl.bd }};background:{{ rl.bg }};color:{{ rl.fg }};font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:8px 13px;cursor:pointer;font-family:Jost,sans-serif" style-hover="border-color:#B69141">{{ rl.label }}</div>
+        </sc-for>
+      </div>
+      <div style="width:{{ pw }}px;height:{{ ph }}px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.25)">
+        <div id="asset-raffle" style="width:612px;height:792px;transform:{{ tScale }};transform-origin:top left;background:#fff;font-family:Jost,sans-serif;display:flex;flex-direction:column;position:relative;overflow:hidden">
+
+          <sc-if value="{{ rafIsClassic }}" hint-placeholder-val="{{ true }}">
+            <div style="flex:1;display:flex;flex-direction:column;min-height:0">
+              <div style="padding:52px 54px 26px;display:flex;align-items:center;justify-content:center;flex-shrink:0;min-height:150px">
+                <sc-if value="{{ rafShowLogo }}" hint-placeholder-val="{{ true }}"><div style="width:100%;height:{{ rafLogoH }}px;background-image:url('{{ rafLogoSrc }}');background-size:contain;background-repeat:no-repeat;background-position:center"></div></sc-if>
+                <sc-if value="{{ rafShowName }}" hint-placeholder-val="{{ false }}"><div style="font-family:'Tenor Sans',serif;font-size:{{ rafNameFz }}px;letter-spacing:.06em;text-transform:uppercase;text-align:center;line-height:1.16">{{ rafNameOut }}</div></sc-if>
+              </div>
+              <div style="background:#141311;padding:26px 44px 24px;text-align:center;flex-shrink:0">
+                <div style="font-family:'Tenor Sans',serif;background-image:{{ ev.grad }};-webkit-background-clip:text;background-clip:text;color:transparent;font-size:56px;line-height:1.02;letter-spacing:.03em;text-transform:uppercase">Enter to win</div>
+                <sc-if value="{{ rafSubOn }}" hint-placeholder-val="{{ false }}"><div style="color:#DFBA6C;font-size:13px;letter-spacing:.26em;text-transform:uppercase;margin-top:11px;font-weight:500">{{ rafSub }}</div></sc-if>
+              </div>
+              <div style="padding:28px 54px 22px;text-align:center;flex-shrink:0">
+                <div style="font-family:'Tenor Sans',serif;font-size:{{ rafPrizeFz }}px;line-height:1.14;letter-spacing:.02em">{{ rafPrizeOut }}</div>
+                <sc-if value="{{ rafValShow }}" hint-placeholder-val="{{ false }}"><div style="font-size:15px;letter-spacing:.2em;text-transform:uppercase;color:#856C3B;font-weight:500;margin-top:11px">{{ rafValueOut }}</div></sc-if>
+              </div>
+              <div style="flex:1;display:flex;gap:8px;min-height:0;padding:0 0 0 0">
+                <sc-for list="{{ rafPhotos }}" as="ph" hint-placeholder-count="1"><div style="flex:1;position:relative;overflow:hidden;background:#F1EEE9"><div style="position:absolute;inset:0;background-image:url('{{ ph.src }}');background-size:cover;background-position:{{ ph.pos }};transform:{{ ph.tr }}"></div></div></sc-for>
+              </div>
+              <div style="flex-shrink:0;padding:15px 0;display:flex;justify-content:center"><img src="uploads/Serotonin_Logo_Linear.png" alt="Serotonin" style="height:38px;display:block"></div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ rafIsRule }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;display:flex;flex-direction:column;min-height:0">
+              <div style="padding:56px 56px 0;display:flex;align-items:center;flex-shrink:0;min-height:130px">
+                <sc-if value="{{ rafShowLogo }}" hint-placeholder-val="{{ true }}"><div style="width:66%;height:{{ rafLogoH }}px;background-image:url('{{ rafLogoSrc }}');background-size:contain;background-repeat:no-repeat;background-position:left center"></div></sc-if>
+                <sc-if value="{{ rafShowName }}" hint-placeholder-val="{{ false }}"><div style="font-family:'Tenor Sans',serif;font-size:{{ rafNameFz }}px;letter-spacing:.06em;text-transform:uppercase;line-height:1.16">{{ rafNameOut }}</div></sc-if>
+              </div>
+              <div style="padding:0 56px;flex-shrink:0"><div style="height:2px;background:#141311;margin-top:30px"></div></div>
+              <div style="padding:22px 56px 28px;flex-shrink:0">
+                <div style="font-size:13px;letter-spacing:.34em;text-transform:uppercase;color:#856C3B;font-weight:500">Enter to win</div>
+                <div style="font-family:'Tenor Sans',serif;font-size:{{ rafPrizeFzR }}px;line-height:1.1;letter-spacing:.01em;margin-top:13px">{{ rafPrizeOut }}</div>
+                <sc-if value="{{ rafValShow }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:#141311;font-weight:500;margin-top:13px">{{ rafValueOut }}</div></sc-if>
+                <sc-if value="{{ rafSubOn }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;color:#6b665e;margin-top:10px;letter-spacing:.04em">Courtesy of {{ rafSub }}</div></sc-if>
+              </div>
+              <div style="flex:1;display:flex;gap:6px;min-height:0">
+                <sc-for list="{{ rafPhotos }}" as="ph" hint-placeholder-count="1"><div style="flex:1;position:relative;overflow:hidden;background:#F1EEE9"><div style="position:absolute;inset:0;background-image:url('{{ ph.src }}');background-size:cover;background-position:{{ ph.pos }};transform:{{ ph.tr }}"></div></div></sc-for>
+              </div>
+              <div style="height:58px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 56px"><img src="uploads/Serotonin_Logo_Linear.png" alt="Serotonin" style="height:38px;display:block"><span style="font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#856C3B;font-weight:500">{{ ev.loc }}</span></div>
+            </div>
+          </sc-if>
+
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap">
+        <button onClick="{{ dlPdf }}" data-asset="raffle" style="border:1px solid #141311;background:#141311;color:#fff;font-family:Jost,sans-serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 16px;cursor:pointer" style-hover="background:#856C3B;border-color:#856C3B">{{ rafPdfLabel }}</button>
+        <button onClick="{{ dlPng }}" data-asset="raffle" style="border:1px solid #141311;background:#fff;color:#141311;font-family:Jost,sans-serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;cursor:pointer" style-hover="background:#F6EDDC">{{ rafPngLabel }}</button>
+        <button onClick="{{ rafSaveSign }}" style="border:1px solid #B69141;background:#F6EDDC;color:#141311;font-family:Jost,sans-serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;cursor:pointer" style-hover="background:#EFE0C4">{{ rafSaveLabel }}</button>
+      </div>
+    </div>
+
+    <div style="flex:1;min-width:330px;max-width:420px;background:#fff;border:1px solid rgba(0,0,0,.14);padding:18px 20px">
+      <div>
+        <div style="font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#856C3B;font-weight:600">Top of the sign</div>
+        <div style="display:flex;gap:6px;margin-top:10px">
+          <div onClick="{{ setRafMode }}" data-v="logo" style="flex:1;text-align:center;border:1px solid {{ rafMLBd }};background:{{ rafMLBg }};color:{{ rafMLFg }};font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:8px 6px;cursor:pointer" style-hover="border-color:#B69141">Logo</div>
+          <div onClick="{{ setRafMode }}" data-v="name" style="flex:1;text-align:center;border:1px solid {{ rafMNBd }};background:{{ rafMNBg }};color:{{ rafMNFg }};font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:8px 6px;cursor:pointer" style-hover="border-color:#B69141">Type a name</div>
+        </div>
+        <sc-if value="{{ rafModeIsLogo }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:10px"><sc-for list="{{ rafLogoOpts }}" as="lo" hint-placeholder-count="12"><div style="position:relative"><div onClick="{{ rafPickLogo }}" data-v="{{ lo.v }}" title="{{ lo.t }}" style="width:62px;height:34px;border:1.5px solid {{ lo.bd }};background-color:#fff;background-image:url('{{ lo.src }}');background-size:80% auto;background-repeat:no-repeat;background-position:center;cursor:pointer;opacity:{{ lo.op }}" style-hover="border-color:#B69141;opacity:1"></div><sc-if value="{{ lo.own }}" hint-placeholder-val="{{ false }}"><button onClick="{{ rafDeleteLogo }}" data-id="{{ lo.id }}" title="Remove this logo everywhere" style="position:absolute;top:-7px;right:-7px;width:16px;height:16px;border:none;background:#141311;color:#fff;font-size:9px;line-height:1;cursor:pointer;padding:0">✕</button></sc-if></div></sc-for></div>
+          <label style="display:inline-block;border:1px solid #141311;background:#fff;color:#141311;font-size:11px;letter-spacing:.08em;padding:7px 10px;cursor:pointer;margin:10px 0 0;text-transform:none;font-weight:400;font-family:Jost,sans-serif" style-hover="background:#F6EDDC">+ Upload a partner logo<input type="file" accept="image/*" onChange="{{ rafLogoUpload }}" style="display:none"></label>
+          <div style="font-size:10.5px;color:#6b665e;margin-top:6px;line-height:1.45">In-house prizes use the treatment logos above. Logos you upload here stay on this computer and also show up in the Print Shop vendor strip.</div>
+          <div style="display:flex;gap:10px;margin-top:10px;font-size:10px;color:#6b665e;align-items:center"><span style="width:52px">Logo size</span><input type="range" min="45" max="170" value="{{ rafLogoS }}" onInput="{{ rafField }}" data-k="logoS" style="flex:1"></div>
+        </sc-if>
+        <div style="margin-top:11px"><input value="{{ rafNameIn }}" onInput="{{ rafField }}" data-k="name" placeholder="{{ rafNamePh }}"></div>
+      </div>
+
+      <div style="border-top:1px solid rgba(0,0,0,.1);padding-top:14px;margin-top:14px">
+        <div style="font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#856C3B;font-weight:600">The prize</div>
+        <div style="margin-top:10px"><input value="{{ rafPrizeIn }}" onInput="{{ rafField }}" data-k="prize" placeholder="$50 gift card"></div>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:11px 0 0"><input type="checkbox" checked="{{ rafValOn }}" onChange="{{ rafField }}" data-k="valOn" style="width:15px">Show a value line</label>
+        <sc-if value="{{ rafValOn }}" hint-placeholder-val="{{ false }}"><div style="margin-top:8px"><input value="{{ rafValueIn }}" onInput="{{ rafField }}" data-k="value" placeholder="A $50 value"></div></sc-if>
+      </div>
+
+      <div style="border-top:1px solid rgba(0,0,0,.1);padding-top:14px;margin-top:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+          <div style="font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#856C3B;font-weight:600">Photos</div>
+          <div style="display:flex;gap:4px"><sc-for list="{{ rafNOpts }}" as="no" hint-placeholder-count="3"><div onClick="{{ setRafN }}" data-v="{{ no.v }}" style="border:1px solid {{ no.bd }};background:{{ no.bg }};color:{{ no.fg }};font-size:11px;padding:6px 10px;cursor:pointer;font-family:Jost,sans-serif" style-hover="border-color:#B69141">{{ no.label }}</div></sc-for></div>
+        </div>
+        <sc-for list="{{ rafPhotoCtl }}" as="pc" hint-placeholder-count="1">
+          <div style="border:1px solid rgba(0,0,0,.12);padding:10px;margin-top:10px;display:flex;gap:10px">
+            <div style="width:70px;height:56px;flex-shrink:0;background-color:#F1EEE9;background-image:url('{{ pc.src }}');background-size:cover;background-position:center"></div>
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;gap:5px;flex-wrap:wrap">
+                <label style="display:inline-block;border:1px solid #141311;background:#fff;font-size:10.5px;padding:5px 8px;cursor:pointer;margin:0;text-transform:none;font-weight:400;font-family:Jost,sans-serif;letter-spacing:.04em" style-hover="background:#F6EDDC">Upload<input type="file" accept="image/*" onChange="{{ rafPhotoUpload }}" data-i="{{ pc.i }}" style="display:none"></label>
+                <button onClick="{{ rafUseEventPhoto }}" data-i="{{ pc.i }}" style="border:1px solid rgba(0,0,0,.3);background:#fff;font-size:10.5px;padding:5px 8px;cursor:pointer;font-family:Jost,sans-serif">Event photo</button>
+                <button onClick="{{ rafClearPhoto }}" data-i="{{ pc.i }}" style="border:1px solid rgba(0,0,0,.3);background:#fff;font-size:10.5px;padding:5px 8px;cursor:pointer;font-family:Jost,sans-serif">Clear</button>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:8px;font-size:10px;color:#6b665e;align-items:center"><span style="width:52px">Across</span><input type="range" min="0" max="100" value="{{ pc.x }}" onInput="{{ rafField }}" data-k="{{ pc.kx }}" style="flex:1"></div>
+              <div style="display:flex;gap:8px;margin-top:4px;font-size:10px;color:#6b665e;align-items:center"><span style="width:52px">Up / down</span><input type="range" min="0" max="100" value="{{ pc.y }}" onInput="{{ rafField }}" data-k="{{ pc.ky }}" style="flex:1"></div>
+              <div style="display:flex;gap:8px;margin-top:4px;font-size:10px;color:#6b665e;align-items:center"><span style="width:52px">Zoom</span><input type="range" min="100" max="260" value="{{ pc.s }}" onInput="{{ rafField }}" data-k="{{ pc.ks }}" style="flex:1"></div>
+            </div>
+          </div>
+        </sc-for>
+        <div style="font-size:10.5px;color:#6b665e;margin-top:8px;line-height:1.45">Drag the sliders to move a photo inside its frame and zoom in — nothing ever leaves a gap.</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:28px;border-top:1px solid rgba(0,0,0,.14);padding-top:18px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
+      <div>
+        <div style="font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#856C3B;font-weight:600">Your saved signs</div>
+        <div style="font-size:12px;color:#6b665e;margin-top:5px;max-width:560px;line-height:1.5">Saved on this computer. Click any sign to load it back in — edit it, or print it again for next year's event.</div>
+      </div>
+      <button onClick="{{ rafNew }}" style="border:1px solid #141311;background:#fff;color:#141311;font-family:Jost,sans-serif;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;padding:9px 14px;cursor:pointer" style-hover="background:#F6EDDC">+ Start a new sign</button>
+    </div>
+    <sc-if value="{{ rafNoneSaved }}" hint-placeholder-val="{{ true }}"><div style="font-size:12px;color:#6b665e;margin-top:14px">No signs saved yet — build one above and hit <b>Save to my signs</b>.</div></sc-if>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px;margin-top:14px">
+      <sc-for list="{{ rafSavedList }}" as="rs" hint-placeholder-count="0">
+        <div style="border:1.5px solid {{ rs.bd }};background:#fff;padding:8px">
+          <div onClick="{{ rafOpen }}" data-i="{{ rs.id }}" title="Open this sign" style="cursor:pointer;height:158px;background-color:#F6F4F1;background-image:url('{{ rs.thumb }}');background-size:contain;background-repeat:no-repeat;background-position:center"></div>
+          <div style="font-size:11.5px;font-weight:600;margin-top:8px;line-height:1.35">{{ rs.prize }}</div>
+          <div style="font-size:10px;color:#6b665e;margin-top:2px">{{ rs.when }}</div>
+          <div style="display:flex;gap:5px;margin-top:8px">
+            <button onClick="{{ rafOpen }}" data-i="{{ rs.id }}" style="flex:1;border:1px solid #141311;background:#141311;color:#fff;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;padding:6px 4px;cursor:pointer;font-family:Jost,sans-serif" style-hover="background:#856C3B;border-color:#856C3B">Open</button>
+            <button onClick="{{ rafDelete }}" data-i="{{ rs.id }}" title="Delete" style="border:1px solid rgba(0,0,0,.3);background:#fff;font-size:10.5px;padding:6px 8px;cursor:pointer;font-family:Jost,sans-serif">✕</button>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <sc-if value="{{ rafWarn }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#a33329;font-weight:600;margin-top:12px">⚠ This browser is out of storage room — delete an older saved sign, then save again.</div></sc-if>
+  </div>
+</div>
+
+<!-- ===== 10 · GET LISTED ===== -->
+<div id="sec-10" data-screen-label="10 Get listed locally" style="margin-top:56px">
+  <div style="border-bottom:2px solid #141311;padding-bottom:12px">
+    <div style="font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:#856C3B;font-weight:500">10 · Get listed locally</div>
+    <div style="font-family:'Tenor Sans',serif;font-size:27px;letter-spacing:.12em;text-transform:uppercase;margin-top:6px">Where {{ ev.name }} gets seen in {{ pf.city }}</div>
+    <button onClick="{{ dlListings }}" style="border:1px solid #141311;background:#141311;color:#fff;font-family:Jost,sans-serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 16px;cursor:pointer;margin-top:12px" style-hover="background:#856C3B;border-color:#856C3B">⬇ Download / print checklist (PDF)</button>
+  </div>
+  <sc-if value="{{ hasSpecific }}" hint-placeholder-val="{{ false }}"><div style="background:#141311;color:#fff;padding:14px 18px;margin-top:18px"><span style="color:#DFBA6C;font-size:11px;letter-spacing:.24em;text-transform:uppercase;font-weight:500">The playbook names these for this format</span><div style="font-size:13.5px;margin-top:6px;line-height:1.5">{{ specific }}</div></div></sc-if>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;margin-top:18px">
+    <sc-for list="{{ listings }}" as="lg" hint-placeholder-count="6">
+      <div style="background:#fff;border:1px solid rgba(0,0,0,.14);padding:16px 18px">
+        <div style="font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#856C3B;font-weight:600">{{ lg.g }}</div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:10px">
+          <sc-for list="{{ lg.items }}" as="it" hint-placeholder-count="4"><label style="font-size:12.5px;line-height:1.45;display:flex;gap:8px;align-items:flex-start;margin:0;text-transform:none;letter-spacing:0;color:#141311;font-weight:400;cursor:pointer"><input type="checkbox" style="width:14px;flex-shrink:0;margin-top:2px">{{ it }}</label></sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+  <div style="font-size:12px;color:#6b665e;margin-top:14px">Select neutral charitable partners — avoid political and religious organizations.</div>
+</div>
+
+<!-- SAVE / EXPORT -->
+<div style="margin-top:56px;border:1px solid rgba(0,0,0,.18);background:#fff;padding:22px 26px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap">
+  <div style="max-width:600px">
+    <div style="font-family:'Tenor Sans',serif;font-size:19px;letter-spacing:.12em;text-transform:uppercase">Save your event</div>
+    <div style="font-size:12px;color:#6b665e;margin-top:5px;line-height:1.55">Everything you set up auto-saves on this computer and comes right back when you re-open this format — even weeks later, to add a new sponsor logo. The save file is your backup: keep it in the event folder, move it to another computer, or restore it here if anything gets erased.</div>
+    <sc-if value="{{ saveWarn }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#a33329;font-weight:600;margin-top:6px">⚠ Your uploads are too large to auto-save in this browser — export your save file now so nothing is lost.</div></sc-if>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <button onClick="{{ exportSave }}" style="border:1px solid #141311;background:#141311;color:#fff;font-family:Jost,sans-serif;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;padding:12px 22px;cursor:pointer" style-hover="background:#856C3B;border-color:#856C3B">⬇ Export your event</button>
+    <label style="border:1px solid #141311;background:#fff;color:#141311;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;padding:12px 22px;cursor:pointer;text-align:center;margin:0;font-weight:400;font-family:Jost,sans-serif" style-hover="background:#F6EDDC">⬆ Restore from save file<input type="file" accept=".json,application/json" onChange="{{ importSave }}" style="display:none"></label>
+  </div>
+</div>
+
+<!-- COPY ALL -->
+<div style="margin-top:56px;background:#141311;padding:26px 30px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap">
+  <div style="color:#fff"><div style="font-family:'Tenor Sans',serif;font-size:19px;letter-spacing:.12em;text-transform:uppercase;background:linear-gradient(105deg,#BE9A52 0%,#DFBA6C 28%,#FBEFC3 50%,#DFBA6C 64%,#B08A45 100%);-webkit-background-clip:text;background-clip:text;color:transparent">Everything, one clipboard</div><div style="font-size:12px;color:rgba(255,255,255,.6);margin-top:5px">Every subject line, email, text and caption in one block — creative files download from their sections.</div></div>
+  <button onClick="{{ onCopy }}" data-copy="all" style="border:1px solid #DFBA6C;background:transparent;color:#DFBA6C;font-family:Jost,sans-serif;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;padding:12px 22px;cursor:pointer" style-hover="background:#DFBA6C;color:#141311">{{ copyLabelAll }}</button>
+</div>
+
+</sc-if>
+
+<div style="margin-top:44px;padding-top:16px;border-top:1px solid rgba(0,0,0,.18);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11px;color:#6b665e"><span>{{ version }} · templates pre-approved as a system — only free-text edits need corporate review</span><label style="cursor:pointer;color:#856C3B;margin:0;font-weight:400;font-family:Jost,sans-serif;font-size:11px;text-transform:none;letter-spacing:0">⬆ Restore an event from a save file<input type="file" accept=".json,application/json" onChange="{{ importSave }}" style="display:none"></label><span style="letter-spacing:.2em;text-transform:uppercase;color:#856C3B">Serotonin Centers</span></div>
+</div>
+</div>
+
+<!-- STOCK PICKER -->
+<sc-if value="{{ pickerOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closePicker }}" style="position:fixed;inset:0;background:rgba(20,19,17,.72);z-index:50;display:flex;align-items:center;justify-content:center;padding:30px">
+  <div onClick="{{ stopProp }}" style="background:#fff;max-width:880px;width:100%;max-height:82vh;overflow-y:auto;padding:24px 26px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-family:'Tenor Sans',serif;font-size:19px;letter-spacing:.12em;text-transform:uppercase">Pick a photo</div><button onClick="{{ closePicker }}" style="border:none;background:none;font-size:20px;cursor:pointer;color:#6b665e">✕</button></div>
+    <div style="font-size:12px;color:#6b665e;margin-top:4px">Pre-approved library. Your pick applies to every asset for this event.</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin-top:16px">
+      <sc-for list="{{ stockList }}" as="st" hint-placeholder-count="8"><div onClick="{{ pickStock }}" data-v="{{ st.file }}" style="height:96px;background-image:{{ st.css }};background-size:cover;background-position:center;cursor:pointer;border:2px solid {{ st.border }}" style-hover="border-color:#B69141"></div></sc-for>
+    </div>
+  </div>
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { data: null, centerId: '', evId: '', fields: {}, edits: {}, editing: {}, photos: {}, qr: null, qrUpload: null, qrUrl: '', copied: '', picker: false, calDone: {}, dl: '',
+    raf: null, rafSigns: [], rafImgs: {}, rafLogos: [], rafWarn: false, rafBusy: false, rafFlash: 0 };
+  componentDidMount() {
+    const boot = () => {
+      if (!window.EVENTKIT) { this._bt = setTimeout(boot, 150); return; }
+      let saved = {}, runs = {};
+      try { saved = JSON.parse(localStorage.getItem('sek.v1') || '{}'); } catch (e) {}
+      try { runs = JSON.parse(localStorage.getItem('sek.runs.v1') || '{}'); } catch (e) {}
+      const qb = saved.qrByCenter || {}, rb = saved.rsvpByCenter || {};
+      let rf = {};
+      try { rf = JSON.parse(localStorage.getItem('sek.raffle.v1') || '{}'); } catch (e) {}
+      this.setState({ data: window.EVENTKIT, centerId: saved.centerId || '', calDone: saved.calDone || {}, qrByCenter: qb, rsvpByCenter: rb, runs, qrUpload: null,
+        rafSigns: rf.signs || [], rafImgs: rf.imgs || {}, rafLogos: rf.logos || [], raf: rf.draft || this.rafDefault() }, () => this.setQrView(null));
+    };
+    boot();
+  }
+  componentWillUnmount() { clearTimeout(this._bt); }
+  persist(patch) {
+    this.setState(patch, () => {
+      try { localStorage.setItem('sek.v1', JSON.stringify({ centerId: this.state.centerId, calDone: this.state.calDone, qrByCenter: this.state.qrByCenter || {}, rsvpByCenter: this.state.rsvpByCenter || {} })); } catch (e) {}
+    });
+  }
+  setState(p, cb) {
+    super.setState(p, () => {
+      if (cb) cb.call(this);
+      const keys = (p && typeof p === 'object') ? Object.keys(p) : null;
+      const watched = ['fields', 'edits', 'photos', 'vendorSel', 'vendorUploads', 'evId'];
+      if (this.state.evId && (!keys || keys.some(k => watched.includes(k)))) {
+        clearTimeout(this._sv);
+        this._sv = setTimeout(() => this.saveRun(), 500);
+      }
+    });
+  }
+  runSnapshot() {
+    const s = this.state;
+    return { evId: s.evId, fields: s.fields, edits: s.edits, photo: s.photos[s.evId] || null,
+      vendorSel: (s.vendorSel || {})[s.evId] || null, vendorUploads: (s.vendorUploads || {})[s.evId] || null, savedAt: new Date().toISOString() };
+  }
+  saveRun() {
+    const s = this.state; if (!s.evId) return;
+    let disk = {};
+    try { disk = JSON.parse(localStorage.getItem('sek.runs.v1') || '{}'); } catch (e) {}
+    const runs = Object.assign({}, disk, s.runs, { [s.evId]: this.runSnapshot() });
+    let warn = false;
+    try { localStorage.setItem('sek.runs.v1', JSON.stringify(runs)); } catch (e) { warn = true; }
+    this.setState({ runs, saveWarn: warn });
+  }
+  exportRun() {
+    const s = this.state, rec = this.rec(); if (!rec) return;
+    this.saveRun();
+    const data = { app: 'serotonin-event-kit', v: 1, centerId: s.centerId,
+      rsvp: (s.rsvpByCenter || {})[this.ck()] || '', qr: (s.qrByCenter || {})[this.ck()] || null,
+      calDone: s.calDone, run: this.runSnapshot() };
+    const name = (s.fields.runName || rec.name).replace(/[\\/:*?"<>|]/g, '');
+    const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'SAVE ME - ' + name + '.json'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  importRun(e) {
+    const file = e.target.files && e.target.files[0]; if (!file) return; e.target.value = '';
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const d = JSON.parse(rd.result);
+        if (!d || d.app !== 'serotonin-event-kit' || !d.run || !d.run.evId) { alert("That doesn't look like an event save file from this tool."); return; }
+        const rec2 = this.state.data.EVENTS.find(x => x.id === d.run.evId);
+        if (!rec2) { alert('This save file references an event format this version of the tool does not have.'); return; }
+        const cid = d.centerId || this.state.centerId;
+        const key = (cid || '_') + '|' + d.run.evId;
+        const qb = Object.assign({}, this.state.qrByCenter), rb = Object.assign({}, this.state.rsvpByCenter);
+        if (d.qr) qb[key] = d.qr;
+        if (d.rsvp) rb[key] = d.rsvp;
+        const runs = Object.assign({}, this.state.runs, { [d.run.evId]: d.run });
+        this.setState({ centerId: cid, qrByCenter: qb, rsvpByCenter: rb, calDone: Object.assign({}, this.state.calDone, d.calDone || {}), runs, qrUpload: qb[key] || null }, () => {
+          try { localStorage.setItem('sek.runs.v1', JSON.stringify(runs)); } catch (err) {}
+          this.persist({});
+          this.setQrView(qb[key] || null);
+          this.pickEvent(d.run.evId);
+        });
+      } catch (err) { alert('Could not read that file — it may be damaged.'); }
+    };
+    rd.readAsText(file);
+  }
+  ck(evId) { return (this.state.centerId || '_') + '|' + (evId || this.state.evId || '_'); }
+  rec() { return (this.state.data ? this.state.data.EVENTS.find(e => e.id === this.state.evId) : null) || null; }
+  center() { return (this.state.data ? this.state.data.LOCATIONS.find(l => l.id === this.state.centerId) : null) || null; }
+  defaults(rec) {
+    const ah = rec.afterHours;
+    return { runName: '', date: '', start: ah ? '18:30' : '18:00', end: ah ? '20:00' : '21:00', partner: false, partnerName: '', charity: '',
+      kick: rec.kick, hook: rec.hook, desc: rec.desc, main: rec.main, bonus: rec.bonus, prize: rec.prize, rsvp: (this.state.rsvpByCenter || {})[this.ck(rec.id)] || '', utm: true, cap: '',
+      invOn: false, invText: 'You are invited!', invX: 6, invY: 14, invS: 10,
+      sInvOn: false, sInvText: 'You are invited!', sInvX: 8, sInvY: 12, sInvS: 10, capOn: false, socialCta: 'bio', focusX: 50, focusY: 50,
+      logosOn: rec.vendors.length > 0, logoColor: 'Black', printFriendly: false, caption: null };
+  }
+  pickEvent(id) {
+    const rec = this.state.data.EVENTS.find(e => e.id === id);
+    if (!rec) return;
+    const run = (this.state.runs || {})[id];
+    const patch = { evId: id, fields: run ? Object.assign(this.defaults(rec), run.fields) : this.defaults(rec), edits: run && run.edits ? run.edits : {}, editing: {} };
+    if (run) {
+      if (run.photo) patch.photos = Object.assign({}, this.state.photos, { [id]: run.photo });
+      if (run.vendorSel) patch.vendorSel = Object.assign({}, this.state.vendorSel, { [id]: run.vendorSel });
+      if (run.vendorUploads) patch.vendorUploads = Object.assign({}, this.state.vendorUploads, { [id]: run.vendorUploads });
+    }
+    const qbAll = this.state.qrByCenter || {};
+    patch.qrUpload = qbAll[this.ck(id)] || qbAll[this.state.centerId] || null;
+    this.setState(patch, () => { this.makeQR(); this.setQrView(patch.qrUpload); });
+  }
+  photoBlobUrl(evId, dataUrl) {
+    this._pb = this._pb || {};
+    const c = this._pb[evId];
+    if (c && c.src === dataUrl) return c.url;
+    if (c) URL.revokeObjectURL(c.url);
+    try {
+      const parts = dataUrl.split(','), meta = parts[0], body = parts.slice(1).join(',');
+      let bytes;
+      if (meta.indexOf(';base64') >= 0) { const bin = atob(body); bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); }
+      else bytes = new TextEncoder().encode(decodeURIComponent(body));
+      const type = (meta.match(/^data:([^;,]+)/) || [])[1] || 'image/jpeg';
+      const url = URL.createObjectURL(new Blob([bytes], { type }));
+      this._pb[evId] = { src: dataUrl, url };
+      return url;
+    } catch (e) { return dataUrl; }
+  }
+  resizePhoto(file, cb) {
+    // Any size accepted — downscale to ~300dpi print resolution and compress so storage and export never choke.
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const MAX = 2600;
+      const sc = Math.min(1, MAX / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+      const w = Math.round((img.naturalWidth || 1) * sc), h = Math.round((img.naturalHeight || 1) * sc);
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const cx = cv.getContext('2d'); cx.imageSmoothingQuality = 'high'; cx.drawImage(img, 0, 0, w, h);
+      let q = 0.87, out = cv.toDataURL('image/jpeg', q);
+      while (out.length > 3.5 * 1024 * 1024 && q > 0.55) { q -= 0.1; out = cv.toDataURL('image/jpeg', q); }
+      cb(out);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); alert('Could not read that image file — try a JPG or PNG.'); };
+    img.src = url;
+  }
+  makeQR() { /* QR codes are never generated here — GHL issues them so scans are tracked to the form. Centers upload theirs (mandatory). */ }
+  setQrView(dataUrl) {
+    // data: URLs contain a semicolon, which the inline-style parser truncates — render via blob URL instead.
+    if (this._qrObj) { URL.revokeObjectURL(this._qrObj); this._qrObj = null; }
+    if (!dataUrl) { this.setState({ qrView: null }); return; }
+    fetch(dataUrl).then(r => r.blob()).then(b => { this._qrObj = URL.createObjectURL(b); this.setState({ qrView: this._qrObj }); }).catch(() => this.setState({ qrView: null }));
+  }
+  slugMonth() { const f = this.state.fields; if (!f.date) return ''; return f.date.slice(0, 7).replace('-', ''); }
+  tagged(src, med) {
+    const f = this.state.fields; if (!f.rsvp) return '';
+    const sep = f.rsvp.includes('?') ? '&' : '?';
+    return f.rsvp + sep + 'utm_source=' + src + '&utm_medium=' + med + '&utm_campaign=' + this.state.evId + '-' + (this.state.centerId || 'center') + '-' + (this.slugMonth() || 'tbd');
+  }
+  parseDate() { const d = this.state.fields.date; if (!d) return null; const p = d.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  fmtT(t, short) {
+    if (!t) return ''; const p = t.split(':'); let h = +p[0]; const m = +p[1]; const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+    return short ? String(h) + (m ? ':' + String(m).padStart(2, '0') : '') : h + ':' + String(m).padStart(2, '0') + ' ' + ap;
+  }
+  copySrc(key) {
+    const m = this.model(); if (!m) return '';
+    if (key === 'caption') return m.captionFull;
+    if (key === 'fbevent') return m.fbFields.map(x => x.label.toUpperCase() + '\n' + x.value).join('\n\n');
+    if (key === 'form') return m.formFields.map(x => x.label.toUpperCase() + '\n' + x.value).join('\n\n');
+    if (key === 'allsms') return m.sms.filter(s => s.show).map(s => s.code + ' — send ' + s.when + '\n' + s.text).join('\n\n');
+    const em = m.emails.find(e => e.copyTxtKey === key || e.copyHtmlKey === key);
+    if (em) { if (key === em.copyHtmlKey) return this.emailHtml(em, m); return 'SUBJECT: ' + em.subject + '\n\n' + em.body; }
+    const sm = m.sms.find(s => s.key === key);
+    if (sm) return sm.text;
+    if (key === 'all') {
+      const parts = ['SEROTONIN CENTERS ' + m.ev.loc.toUpperCase() + ' — ' + m.ev.name + '\n' + m.ev.dateLong + ' · ' + m.ev.timeRange + '\nRSVP: ' + (this.state.fields.rsvp || '[add your GHL link]')];
+      m.emails.forEach(e => parts.push('════ ' + e.code + ' — ' + e.label + ' (' + e.when + ') ════\nSUBJECT: ' + e.subject + '\n\n' + e.body));
+      parts.push('════ SMS SEQUENCE ════\n' + m.sms.filter(s => s.show).map(s => s.code + ' — send ' + s.when + '\n' + s.text).join('\n\n'));
+      parts.push('════ SOCIAL CAPTION ════\n' + m.captionFull);
+      parts.push('════ FACEBOOK EVENT ════\n' + m.fbFields.map(x => x.label.toUpperCase() + '\n' + x.value).join('\n\n'));
+      parts.push('════ GHL WEB FORM ════\n' + m.formFields.map(x => x.label.toUpperCase() + '\n' + x.value).join('\n\n'));
+      return parts.join('\n\n');
+    }
+    return '';
+  }
+  emailHtml(em, m) {
+    const gold = '#B69141', url = em.url || this.state.fields.rsvp || '#';
+    // Hosted asset base: absolute URLs so images render when the HTML is pasted into GHL.
+    const base = /^https?:$/.test(location.protocol) ? location.href.replace(/[^/]*$/, '') : '';
+    const linkify = (t) => t.replace(/(https?:\/\/[^\s<]+)/g, (u) => '<a href="' + u + '" style="color:#856C3B;word-break:break-all">' + u + '</a>');
+    const body = em.body.split('\n\n').map(p => '<tr><td style="padding:0 32px 16px;font-family:Georgia,serif;font-size:15px;line-height:1.6;color:#201e1d">' + linkify(p.replace(/\n/g, '<br>')) + '</td></tr>').join('');
+    const header =
+      '<tr><td style="padding:16px 32px;border-bottom:1px solid #e5e4e4"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' +
+      '<td><img src="' + encodeURI(base + 'uploads/Serotonin_Logo_Linear.png') + '" alt="Serotonin Centers" height="26" style="display:block;height:26px"></td>' +
+      '<td align="right" style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:3px;color:#856C3B">' + (m.ev.loc || '').toUpperCase() + '</td></tr></table></td></tr>' +
+      '<tr><td><img src="' + encodeURI(base + m.ev.emailPhoto) + '" alt="' + m.ev.name + '" width="600" height="300" style="display:block;width:100%;height:300px;object-fit:cover"></td></tr>' +
+      '<tr><td style="background:#000000;padding:26px 32px 24px">' +
+      '<div style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:4px;color:#ffffff">' + (m.ev.kick || '').toUpperCase() + '</div>' +
+      '<div style="font-family:Georgia,serif;font-size:30px;line-height:1.15;color:' + gold + ';padding-top:8px">' + m.ev.name + '</div>' +
+      '<div style="font-family:Arial,sans-serif;font-size:12px;letter-spacing:1px;color:#cccccc;padding-top:10px">' + m.ev.dateLong + ' · ' + m.ev.timeRange + '</div></td></tr>';
+    return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EDEBE7;padding:24px 0"><tr><td align="center">' +
+      '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;max-width:600px;width:100%">' + header +
+      '<tr><td style="padding:28px 32px 8px;font-family:Georgia,serif;font-size:15px;color:#201e1d">Hi {{contact.first_name}},</td></tr>' + body +
+      '<tr><td align="center" style="padding:8px 32px 26px"><a href="' + url + '" style="background:' + gold + ';color:#ffffff;font-family:Arial,sans-serif;font-size:14px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;padding:14px 30px;display:inline-block">Save My Spot</a></td></tr>' +
+      '<tr><td align="center" style="padding:14px 32px;border-top:1px solid #e5e4e4;font-family:Arial,sans-serif;font-size:12px;color:#856C3B">GET SOCIAL WITH US — <a href="https://instagram.com/' + m.pf.instagram + '" style="color:#856C3B">Instagram</a> · <a href="' + m.pf.facebook + '" style="color:#856C3B">Facebook</a></td></tr>' +
+      '<tr><td align="center" style="padding:6px 32px 24px;font-family:Arial,sans-serif;font-size:11px;color:#6b665e">Serotonin Centers ' + m.ev.loc + ' · ' + m.ev.addr1 + ', ' + m.ev.cityStateZip + ' · ' + m.ev.phone + '</td></tr>' +
+      '</table></td></tr></table>';
+  }
+  downloadCalendar() {
+    const m = this.model(); if (!m || !window.jspdf) return;
+    const f = this.state.fields, c = this.center();
+    const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'letter' }); // 612×792, white ground
+    const GOLD = [133, 108, 59], INK = [20, 19, 17], GREY = [107, 102, 94];
+    let y = 54;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(17); doc.setTextColor(...INK);
+    doc.text((m.ev.name || '').toUpperCase(), 48, y);
+    doc.setFontSize(9); doc.setTextColor(...GOLD);
+    doc.text('MARKETING CALENDAR · SEROTONIN CENTERS ' + m.ev.loc.toUpperCase(), 48, y + 16);
+    doc.setDrawColor(...INK); doc.setLineWidth(1.5); doc.line(48, y + 26, 564, y + 26);
+    y += 42;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(...INK);
+    const info = [];
+    info.push('When: ' + m.ev.dateLong + ' · ' + m.ev.timeRange);
+    if (c) info.push('Where: ' + c.displayName + ' — ' + c.address + ', ' + m.ev.cityStateZip + ' · ' + c.phone);
+    if (f.partner && f.partnerName) info.push('In partnership with: ' + f.partnerName);
+    if (f.charity) info.push('Charitable partner: ' + f.charity);
+    if (f.rsvp) info.push('RSVP link: ' + f.rsvp);
+    if (f.cap) info.push('RSVP cap: ' + f.cap + ' guests');
+    info.push('Owner: ______________________________');
+    info.forEach(line => { doc.text(doc.splitTextToSize(line, 516), 48, y); y += 14; });
+    y += 8;
+    m.calRows.forEach(r => {
+      const lines = doc.splitTextToSize(r.t, 366);
+      const rowH = Math.max(lines.length * 11.5, 24) + 10;
+      if (y + rowH > 756) { doc.addPage(); y = 54; }
+      doc.setDrawColor(...INK); doc.setLineWidth(0.9); doc.rect(48, y - 9, 11, 11);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...INK);
+      doc.text(r.date, 70, y);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...GOLD);
+      doc.text(r.off, 70, y + 11);
+      doc.setFontSize(9); doc.setTextColor(...INK);
+      doc.text(lines, 180, y);
+      doc.setDrawColor(200, 196, 188); doc.setLineWidth(0.5); doc.line(48, y + rowH - 14, 564, y + rowH - 14);
+      y += rowH;
+    });
+    doc.setFontSize(7.5); doc.setTextColor(...GREY);
+    doc.text('Generated ' + new Date().toLocaleDateString() + ' · ' + (this.state.data ? this.state.data.VERSION : ''), 48, 776);
+    doc.save('serotonin-' + (this.state.centerId || 'center') + '-' + this.state.evId + '-marketing-calendar.pdf');
+  }
+  downloadListings() {
+    const m = this.model(), D = this.state.data; if (!m || !D || !window.jspdf) return;
+    const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'letter' });
+    const GOLD = [133, 108, 59], INK = [20, 19, 17], GREY = [160, 155, 147];
+    let y = 54;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(17); doc.setTextColor(...INK);
+    doc.text('GET LISTED LOCALLY', 48, y);
+    doc.setFontSize(9); doc.setTextColor(...GOLD);
+    doc.text((m.ev.name + ' · Serotonin Centers ' + m.ev.loc).toUpperCase(), 48, y + 16);
+    doc.setDrawColor(...INK); doc.setLineWidth(1.5); doc.line(48, y + 26, 564, y + 26);
+    y += 46;
+    // Event details block — copy from here, not from memory
+    doc.setFillColor(246, 237, 220); doc.rect(48, y - 12, 516, 74, 'F');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(...INK);
+    doc.text('USE THESE DETAILS ON EVERY LISTING', 60, y + 2);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+    const f = this.state.fields || {};
+    const det = [
+      'Event: ' + m.ev.name + (m.ev.kick ? ' — ' + m.ev.kick : ''),
+      'Date & time: ' + m.ev.dateLong + ' · ' + m.ev.timeRange,
+      'Where: Serotonin Centers ' + m.ev.loc + (m.ev.addr1 ? ' · ' + m.ev.addr1 + ', ' + m.ev.cityStateZip : ''),
+      'RSVP: ' + (f.rsvp || '(set your RSVP link in 01 · Start here)') + (f.partner && f.partnerName ? '   ·   In partnership with ' + f.partnerName : '')
+    ];
+    det.forEach((t, i) => doc.text(doc.splitTextToSize(t, 492)[0], 60, y + 16 + i * 12));
+    y += 78;
+    const groups = D.LISTINGS.slice();
+    if (m.specific) groups.unshift({ g: 'The playbook names these for this format', items: [m.specific] });
+    groups.forEach(gr => {
+      if (y > 720) { doc.addPage(); y = 54; }
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.setTextColor(...GOLD);
+      doc.text(gr.g.toUpperCase(), 48, y); y += 16;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(...INK);
+      gr.items.forEach(it => {
+        const lines = doc.splitTextToSize(it, 240);
+        const rowH = Math.max(lines.length * 11, 14) + 10;
+        if (y + rowH > 756) { doc.addPage(); y = 54; }
+        doc.setDrawColor(...INK); doc.setLineWidth(0.9); doc.rect(48, y - 8, 10, 10);
+        doc.setTextColor(...INK); doc.text(lines, 66, y);
+        doc.setTextColor(...GREY); doc.setFontSize(7.5); doc.text('Notes', 320, y);
+        doc.setDrawColor(...GREY); doc.setLineWidth(0.5); doc.line(346, y + 1, 564, y + 1);
+        doc.setFontSize(9);
+        y += rowH;
+      });
+      y += 8;
+    });
+    doc.setFontSize(7.5); doc.setTextColor(...GREY);
+    doc.text('Select neutral charitable partners — avoid political and religious organizations. Generated ' + new Date().toLocaleDateString(), 48, 776);
+    doc.save('serotonin-' + (this.state.centerId || 'center') + '-' + this.state.evId + '-get-listed-locally.pdf');
+  }
+  hexPng(node) {
+    // pre-rasterize a clip-path hexagon to PNG — html2canvas ignores clip-path and exports a square
+    const S = 4, W = Math.max(2, node.offsetWidth) * S, H = Math.max(2, node.offsetHeight) * S;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    const pts = [[.25,.07],[.75,.07],[.98,.5],[.75,.93],[.25,.93],[.02,.5]];
+    ctx.beginPath(); pts.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](p[0] * W, p[1] * H)); ctx.closePath(); ctx.clip();
+    const cs = getComputedStyle(node);
+    const m = (cs.backgroundImage || '').match(/url\(["']?([^"')]+)["']?\)/);
+    if (!m) {
+      const g = ctx.createLinearGradient(0, H * .25, W, H * .75);
+      [[0, '#96762F'], [.3, '#B69141'], [.5, '#F6E3A6'], [.7, '#B69141'], [1, '#96762F']].forEach(s => g.addColorStop(s[0], s[1]));
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      return Promise.resolve(cv.toDataURL('image/png'));
+    }
+    return new Promise(res => {
+      const img = new Image();
+      img.onload = () => {
+        const pos = (cs.backgroundPosition || '50% 50%').split(' ');
+        const px = (parseFloat(pos[0]) || 0) / 100, py = (parseFloat(pos[1]) || 0) / 100;
+        const sc = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+        const dw = img.naturalWidth * sc, dh = img.naturalHeight * sc;
+        ctx.drawImage(img, (W - dw) * px, (H - dh) * py, dw, dh);
+        res(cv.toDataURL('image/png'));
+      };
+      img.onerror = () => res(null);
+      img.src = m[1];
+    });
+  }
+  download(key, pdf) {
+    const cfg = { raffle: ['asset-raffle', 'raffle-sign', 2550, 3300], pop: ['asset-pop', 'pop-sign', 2550, 3300], flyer: ['asset-flyer', 'flyer', 2550, 3300], ig: ['asset-ig', 'ig-feed', 1080, 1080], story: ['asset-story', 'ig-story', 1080, 1920], fb: ['asset-fb', 'fb-post', 1200, 630], cover: ['asset-cover', 'fb-event-cover', 1920, 1005], formhead: ['asset-formhead', 'form-header', 1200, 400], emailhead: ['asset-emailhead', 'email-header', 1200, 600], cd3: ['asset-cd3', 'countdown-3-days', 1080, 1920], cd2: ['asset-cd2', 'countdown-2-days', 1080, 1920], cd1: ['asset-cd1', 'countdown-tomorrow', 1080, 1920] }[key];
+    if (!cfg || !window.html2canvas) return;
+    const el = document.getElementById(cfg[0]); if (!el) return;
+    this.setState({ dl: key + (pdf ? 'pdf' : 'png') });
+    const scale = cfg[2] / el.offsetWidth;
+    const hexEls = Array.from(el.querySelectorAll('[data-hex]'));
+    Promise.all(hexEls.map(n => this.hexPng(n))).then(hexUrls => {
+    window.html2canvas(el, { scale, useCORS: true, backgroundColor: '#ffffff', onclone: (doc) => {
+      const c = doc.getElementById(cfg[0]); if (c) c.style.transform = 'none';
+      const hx = c ? c.querySelectorAll('[data-hex]') : [];
+      hx.forEach((n, i) => { if (hexUrls[i]) { n.style.clipPath = 'none'; n.style.webkitClipPath = 'none'; n.style.backgroundImage = 'url(' + hexUrls[i] + ')'; n.style.backgroundSize = '100% 100%'; n.style.backgroundPosition = '0 0'; n.style.backgroundRepeat = 'no-repeat'; } });
+      // html2canvas can't render background-clip:text — swap gradient-glint type to solid gold for export
+      doc.querySelectorAll('[style*="background-clip"]').forEach(n => {
+        if ((n.getAttribute('style') || '').includes('background-clip')) {
+          n.style.background = 'none'; n.style.webkitBackgroundClip = 'border-box'; n.style.backgroundClip = 'border-box'; n.style.color = '#C9A24B'; n.style.webkitTextFillColor = '#C9A24B';
+        }
+      });
+    } }).then(canvas => {
+      const name = 'serotonin-' + (this.state.centerId || 'center') + '-' + this.state.evId + '-' + cfg[1];
+      if (pdf && window.jspdf) {
+        const pdfDoc = new window.jspdf.jsPDF({ unit: 'in', format: [8.5, 11], orientation: 'portrait' });
+        pdfDoc.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 8.5, 11);
+        pdfDoc.save(name + '.pdf');
+      } else {
+        const a = document.createElement('a'); a.download = name + '.png'; a.href = canvas.toDataURL('image/png'); a.click();
+      }
+      this.setState({ dl: '' });
+    }).catch(() => this.setState({ dl: '' }));
+    });
+  }
+  rafDefault() {
+    return { id: '', layout: 'classic', mode: 'logo', logo: '', name: '', prize: '', valOn: false, value: '',
+      n: 1, logoS: 100, p1: '', p1x: 50, p1y: 50, p1s: 100, p2: '', p2x: 50, p2y: 50, p2s: 100 };
+  }
+  bUrl(key, data) {
+    this._bu = this._bu || {};
+    const c = this._bu[key];
+    if (c && c.d === data) return c.u;
+    if (c && c.u && c.u.indexOf('blob:') === 0) URL.revokeObjectURL(c.u);
+    if (!data) { delete this._bu[key]; return ''; }
+    if (data.indexOf('data:') !== 0) { this._bu[key] = { d: data, u: data }; return data; }
+    try {
+      const parts = data.split(','), mime = (parts[0].match(/data:([^;]+)/) || [0, 'image/png'])[1];
+      const bin = atob(parts[1]), arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      const u = URL.createObjectURL(new Blob([arr], { type: mime }));
+      this._bu[key] = { d: data, u }; return u;
+    } catch (e) { return ''; }
+  }
+  rafSrc(v) {
+    if (!v) return '';
+    if (v.indexOf('uploads/') === 0 || v.indexOf('blob:') === 0) return v;
+    const d = (this.state.rafImgs || {})[v];
+    return d ? this.bUrl('raf.' + v, d) : '';
+  }
+  rafLogoUrl(v) {
+    if (!v) return '';
+    if (v.indexOf('L:') === 0) {
+      const l = (this.state.rafLogos || []).find(x => x.id === v.slice(2));
+      return l ? this.bUrl('lc.' + l.id, l.c) : '';
+    }
+    return v;
+  }
+  rafPersist() {
+    clearTimeout(this._rp);
+    this._rp = setTimeout(() => {
+      const s = this.state, signs = s.rafSigns || [], draft = s.raf || this.rafDefault();
+      const keep = {};
+      signs.concat([draft]).forEach(g => { ['p1', 'p2'].forEach(k => { if (g[k] && g[k].indexOf('uploads/') !== 0) keep[g[k]] = 1; }); });
+      const imgs = {}, all = s.rafImgs || {};
+      Object.keys(all).forEach(k => { if (keep[k]) imgs[k] = all[k]; });
+      let warn = false;
+      try { localStorage.setItem('sek.raffle.v1', JSON.stringify({ signs, imgs, logos: s.rafLogos || [], draft })); }
+      catch (e) { warn = true; }
+      if (warn !== !!s.rafWarn || imgs !== s.rafImgs) this.setState({ rafImgs: imgs, rafWarn: warn });
+    }, 450);
+  }
+  rafSet(patch) {
+    this.setState({ raf: Object.assign({}, this.state.raf || this.rafDefault(), patch) }, () => this.rafPersist());
+  }
+  rafShrink(file, max, cb) {
+    const raw = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const nw = img.naturalWidth || 800, nh = img.naturalHeight || 600;
+      const k = Math.min(1, max / Math.max(nw, nh));
+      const w = Math.max(1, Math.round(nw * k)), h = Math.max(1, Math.round(nh * k));
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(raw);
+      cb(cv, cx, w, h);
+    };
+    img.onerror = () => { URL.revokeObjectURL(raw); };
+    img.src = raw;
+  }
+  rafAddPhoto(i, file) {
+    this.rafShrink(file, 1400, (cv) => {
+      const data = cv.toDataURL('image/jpeg', 0.78);
+      const imgs = Object.assign({}, this.state.rafImgs || {});
+      let key = Object.keys(imgs).find(k => imgs[k] === data);
+      if (!key) { key = 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); imgs[key] = data; }
+      const raf = Object.assign({}, this.state.raf || this.rafDefault());
+      raf['p' + i] = key;
+      if (+raf.n < i) raf.n = i;
+      this.setState({ rafImgs: imgs, raf }, () => this.rafPersist());
+    });
+  }
+  rafAddLogo(file) {
+    const alpha = file.type === 'image/png' || file.type === 'image/svg+xml';
+    this.rafShrink(file, 620, (cv, cx, w, h) => {
+      const color = alpha ? cv.toDataURL('image/png') : cv.toDataURL('image/jpeg', 0.86);
+      let black = color;
+      try {
+        const d = cx.getImageData(0, 0, w, h), p = d.data;
+        for (let i = 0; i < p.length; i += 4) {
+          const lum = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
+          const t = Math.max(0, Math.min(1, (235 - lum) / 50));
+          p[i + 3] = Math.round(p[i + 3] * t); p[i] = 0; p[i + 1] = 0; p[i + 2] = 0;
+        }
+        cx.putImageData(d, 0, 0); black = cv.toDataURL('image/png');
+      } catch (e) {}
+      const id = 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      const logos = (this.state.rafLogos || []).concat([{ id, c: color, k: black }]);
+      const raf = Object.assign({}, this.state.raf || this.rafDefault(), { mode: 'logo', logo: 'L:' + id });
+      this.setState({ rafLogos: logos, raf }, () => this.rafPersist());
+    });
+  }
+  rafCapture() {
+    const el = document.getElementById('asset-raffle');
+    if (!el || !window.html2canvas) return Promise.resolve('');
+    return window.html2canvas(el, { scale: 220 / 612, useCORS: true, backgroundColor: '#ffffff', onclone: (doc) => {
+      const c = doc.getElementById('asset-raffle'); if (c) c.style.transform = 'none';
+      doc.querySelectorAll('[style*="background-clip"]').forEach(n => {
+        n.style.background = 'none'; n.style.webkitBackgroundClip = 'border-box'; n.style.backgroundClip = 'border-box';
+        n.style.color = '#C9A24B'; n.style.webkitTextFillColor = '#C9A24B';
+      });
+    } }).then(cv => cv.toDataURL('image/jpeg', 0.62)).catch(() => '');
+  }
+  rafSave() {
+    const raf = Object.assign({}, this.state.raf || this.rafDefault());
+    this.setState({ rafBusy: true });
+    this.rafCapture().then(thumb => {
+      const id = raf.id || ('s' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4));
+      raf.id = id;
+      const entry = Object.assign({}, raf, { thumb, savedAt: new Date().toISOString(), evId: this.state.evId || '', centerId: this.state.centerId || '' });
+      const list = (this.state.rafSigns || []).slice();
+      const at = list.findIndex(x => x.id === id);
+      if (at >= 0) list[at] = entry; else list.unshift(entry);
+      this.setState({ rafSigns: list, raf, rafBusy: false, rafFlash: 1 }, () => {
+        this.rafPersist();
+        clearTimeout(this._rf);
+        this._rf = setTimeout(() => this.setState({ rafFlash: 0 }), 2400);
+      });
+    });
+  }
+  model() {
+    const D = this.state.data, rec = this.rec(), c = this.center();
+    if (!D || !rec) return null;
+    const f = this.state.fields, s = this.state;
+    const P = '#B69141', L = '#DFBA6C', Dg = '#856C3B';
+    const grad = {};
+    grad[L] = 'linear-gradient(105deg,#BE9A52 0%,#DFBA6C 28%,#FBEFC3 50%,#DFBA6C 64%,#B08A45 100%)';
+    grad[P] = 'linear-gradient(105deg,#9C7C33 0%,#B69141 28%,#F0DCA0 50%,#B69141 66%,#96762F 100%)';
+    grad[Dg] = 'linear-gradient(105deg,#8F7440 0%,#B2914F 28%,#E3C98A 50%,#B2914F 66%,#8F7440 100%)';
+    const name = (f.runName || rec.name);
+    const fz = (a) => name.length <= 14 ? a[0] : (name.length <= 22 ? a[1] : a[2]);
+    const dt = this.parseDate();
+    const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const MO = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const weekday = dt ? WD[dt.getDay()] : 'Set your date';
+    const dateShort = dt ? MO[dt.getMonth()] + ' ' + dt.getDate() : '[date]';
+    const dateWordy = dt ? weekday + ', ' + dateShort : '[Pick a date in 01]';
+    const dateLong = dt ? dateWordy + ', ' + dt.getFullYear() : '[Pick a date in 01]';
+    const timeShort = f.start ? this.fmtT(f.start, true) + '–' + this.fmtT(f.end, true) + ' ' + (+f.end.split(':')[0] >= 12 ? 'PM' : 'AM') : '';
+    const timeRange = f.start ? this.fmtT(f.start) + ' – ' + this.fmtT(f.end) : '';
+    const custom = s.photos[rec.id];
+    // data: URLs break in inline styles (semicolon truncation) — render uploads through a blob URL.
+    const photo = custom ? (custom.indexOf('data:') === 0 ? this.photoBlobUrl(rec.id, custom) : custom) : 'uploads/stock/' + rec.stock + '.png';
+    const isStock = false; // library photos are corporate-approved — no "upload your own" badge
+    const layout = rec.layout, popMap = { banner: 'hex', side: 'bleed', hex: 'hex', type: 'type', split: 'bleed', full: 'bleed' };
+    const pop = rec.pop || popMap[layout];
+    const bg = f.printFriendly ? '#FFFFFF' : rec.bg;
+    const hook = f.hook != null ? f.hook : rec.hook;
+    let hookLine = f.partner && f.partnerName ? hook + ' In partnership with ' + f.partnerName + '.' : hook;
+    if (f.charity) hookLine += ' Benefiting ' + f.charity + '.';
+    if (f.capOn && f.cap) hookLine += ' Hurry — space is limited to ' + f.cap + ' people.';
+    const loc = c ? c.loc : '[Your center]';
+    const desc = f.desc != null ? f.desc : rec.desc;
+    const kick = f.kick != null ? f.kick : rec.kick;
+    const ev = {
+      name, formatName: rec.name, kick, hook, hookLine, desc,
+      grad: grad[rec.gold], gold: rec.gold, bg, art: rec.art,
+      fzP: fz([54, 44, 36]), fzF: fz([42, 34, 29]), fzE: fz([46, 38, 31]), fzI: fz([54, 44, 36]), fzS: fz([64, 52, 42]), fzC: fz([84, 66, 52]), fzFH: fz([44, 36, 29]),
+      isBanner: layout === 'banner', isSide: layout === 'side', isHex: layout === 'hex', isType: layout === 'type', isSplit: layout === 'split', isFull: layout === 'full',
+      popHex: pop === 'hex', popBleed: pop === 'bleed', popType: pop === 'type',
+      igBand: !(layout === 'full' || layout === 'side' || layout === 'split'), igOverlay: layout === 'full' || layout === 'side' || layout === 'split',
+      photoSide: rec.photoLeft ? 'left' : 'right', contentAlign: rec.photoLeft ? 'flex-end' : 'flex-start',
+      photoCss: "url('" + photo.replace(/'/g, "\\'") + "')", isStock,
+      emailPhoto: photo.indexOf('uploads/') === 0 ? photo : 'uploads/stock/' + rec.stock + '.png',
+      loc, addr1: c ? c.address : '[street address]', cityStateZip: c ? c.city + ', ' + c.state + ' ' + c.zip : '[city, state zip]',
+      addrInline: c ? c.address + ' · ' + c.city + ', ' + c.state + ' ' + c.zip : '[address]',
+      phone: c ? c.phone : '[phone]',
+      weekday, dateShort, dateWordy, dateLong, timeShort, timeRange,
+      dateTimeLong: dateLong + ' · ' + timeRange,
+      igLine: (dt ? WD[dt.getDay()].slice(0, 3) + ', ' + dateShort : '[date]') + ' · ' + timeShort + ' · ' + loc + (f.capOn && f.cap ? ' · Only ' + f.cap + ' spots' : '')
+    };
+    const pf = c ? Object.assign({ cityStateZip: ev.cityStateZip }, c) : { city: 'your city', instagram: '', facebook: '' };
+    const offers = [f.main, f.bonus, f.prize].filter(Boolean);
+    // auto-shrink offer type when deals stack up (capacity ~ 1/fz^2)
+    const oChars = offers.join('  ').length;
+    const oScale = oChars > 200 ? Math.max(.62, Math.sqrt(200 / oChars)) : 1;
+    const oz = (b) => Math.round(b * oScale * 2) / 2;
+    const fzO = oz(13.5), fzOs = oz(13), fzOxs = oz(12.5);
+    const mLen = (f.main || '').length;
+    const fzMain = Math.round(14.5 * (mLen > 90 ? Math.max(.66, Math.sqrt(90 / mLen)) : 1) * 2) / 2;
+    // ---- copy engine ----
+    const rsvp = f.rsvp || '[your GHL RSVP link]';
+    const utm = (src, med) => f.rsvp ? this.tagged(src, med) : rsvp;
+    const capLine = (f.capOn && f.cap) ? 'Hurry — space is limited to ' + f.cap + ' people. ' : '';
+    const charityLine = f.charity ? '\n\nA portion of the evening benefits ' + f.charity + '.' : '';
+    const fwd = f.partner && f.partnerName;
+    const offBlock = 'What’s on the table:\n• ' + offers.join('\n• ') + '\n\nNo purchase necessary. See center for official rules.';
+    const whenWhere = 'When: ' + dateLong + ', ' + timeRange + '\nWhere: Serotonin Centers ' + loc + ' — ' + ev.addr1 + ', ' + ev.cityStateZip + (f.partner && f.partnerName ? '\nIn partnership with ' + f.partnerName : '');
+    const partnerSentence = fwd ? '\n\nWe are proud to be partnered with ' + f.partnerName + ' for this ' + name + ' event.' : '';
+    const e1body = 'You’re invited — Serotonin Centers ' + loc + ' is hosting ' + name + ' on ' + dateLong + ', ' + timeRange + '. ' + hook + ' ' + desc + partnerSentence + '\n\n' + offBlock + '\n\n' + whenWhere + charityLine + '\n\nSave your spot: ' + utm('crm', 'email');
+    const e2body = hook + ' ' + capLine + 'spots for ' + name + ' are filling up.\n\n' + offBlock + '\n\n' + whenWhere + '\n\nRSVP before it’s full: ' + utm('crm', 'email');
+    const e3body = 'Last call — ' + name + ' is ' + (dt ? 'this ' + weekday : 'almost here') + '. ' + 'One evening, event-only pricing, and the team ready with answers.\n\n' + whenWhere + '\n\nGrab one of the final spots: ' + utm('crm', 'email');
+    const mkEmail = (n, label, when, subject, body, key) => ({
+      code: 'EMAIL ' + n, label, when, subject, key,
+      body: s.edits[key] != null ? s.edits[key] : body,
+      edited: s.edits[key] != null, editing: !!s.editing[key], notEditing: !s.editing[key],
+      copyHtmlKey: key + ':html', copyTxtKey: key + ':txt', url: utm('crm', 'email'),
+      copyHtmlLabel: s.copied === key + ':html' ? 'Copied ✓' : 'Copy HTML for GHL',
+      copyTxtLabel: s.copied === key + ':txt' ? 'Copied ✓' : 'Copy text',
+      editLabel: s.editing[key] ? 'Done editing' : 'Edit'
+    });
+    const emails = [
+      mkEmail(1, fwd ? 'Announcement — forwardable by ' + f.partnerName : 'Announcement / invite', 'D−21', 'You’re Invited: ' + name + ' at Serotonin Centers ' + pf.city, e1body, 'e1'),
+      mkEmail(2, 'Reminder', 'D−7 to D−5', 'Spots Are Filling Up — RSVP for ' + name, e2body, 'e2'),
+      mkEmail(3, 'Final call (optional — skip it, don’t miss it)', 'D−3', 'Last Chance — ' + name + ' is ' + (dt ? weekday : 'This Week'), e3body, 'e3')
+    ];
+    // SMS links go bare: unshortened and untagged — carriers flag long tracking strings,
+    // and attribution comes from the form's "How did you hear about us?" field.
+    const surl = rsvp;
+    const dateAbbr = dt ? WD[dt.getDay()].slice(0, 3) + ', ' + MO[dt.getMonth()].slice(0, 3) + ' ' + dt.getDate() : '[date]';
+    const smsRaw = [
+      ['s1', 'D−21 · 9:23 AM', 'Serotonin ' + loc + ': ' + name + ' — ' + dateAbbr + ', ' + timeShort + '. RSVP: ' + surl + ' Reply STOP to opt out', false],
+      ['s2', 'D−14 · 10:17 AM', name + ' is ' + dateAbbr + ' — spots are going. ' + (f.capOn && f.cap ? 'Only ' + f.cap + ' left. ' : '') + 'RSVP: ' + surl, false],
+      ['s3', 'D−4 · 9:41 AM', 'Last chance to RSVP for ' + name + (dt ? ' — this ' + weekday : '') + ': ' + surl, false],
+      ['s4', 'D−1 · 11:07 AM', 'Tomorrow, ' + timeShort + ': ' + name + '. RSVP closes tonight: ' + surl, false]
+    ];
+    const sms = smsRaw.map((x, i) => {
+      const key = x[0], text = s.edits[key] != null ? s.edits[key] : x[2], n = text.length;
+      return { key, code: 'TEXT ' + (i + 1), when: x[1], text, count: n, countColor: n > 160 ? '#8a3419' : '#141311',
+        skip: x[3], show: !x[3], opacity: x[3] ? 0.55 : 1,
+        edited: s.edits[key] != null, editing: !!s.editing[key], notEditing: !s.editing[key],
+        copyLabel: s.copied === key ? 'Copied ✓' : 'Copy', editLabel: s.editing[key] ? 'Done' : 'Edit' };
+    });
+    const tagCity = pf.city ? pf.city.replace(/[^A-Za-z]/g, '') : '';
+    const hashtags = '#SerotoninCenters #AgePowerfully #WellnessEvent' + (tagCity ? ' #' + tagCity + (c ? c.state : '') + ' #' + tagCity + 'Wellness #' + tagCity + 'MedSpa' : '');
+    const capGen = kick + ' — ' + name + ' at Serotonin Centers ' + loc + '.\n' + dateWordy + ' · ' + timeShort + '\n\n' + hook + ' ' + (offers[0] || '') + (f.charity ? '\n\nA portion of the evening benefits ' + f.charity + '.' : '') + '\n\nRSVP — link in ' + (f.socialCta === 'comments' ? 'comments' : 'bio') + '.\n\n' + hashtags;
+    const caption = f.caption != null ? f.caption : capGen;
+    const fbFields = [
+      { label: 'Event name', value: name + ' — Serotonin Centers ' + loc },
+      { label: 'Short description (first ~140 chars carry the preview)', value: hook + ' ' + dateWordy + ', ' + timeShort + '. RSVP free.' },
+      { label: 'Full description', value: desc + '\n\n• ' + offers.join('\n• ') + '\n\nNo purchase necessary. See center for official rules.' + charityLine + '\n\nRSVP: ' + utm('facebook', 'event') },
+      { label: 'Location', value: 'Serotonin Centers ' + loc + ', ' + ev.addr1 + ', ' + ev.cityStateZip },
+      { label: 'Date & time', value: dateLong + ', ' + timeRange },
+      { label: 'RSVP / ticket URL', value: utm('facebook', 'event') },
+      { label: 'Category', value: 'Health & Wellness' }
+    ];
+    const formFields = [
+      { label: 'Form heading (≤60 chars)', value: ('You’re Invited: ' + name).slice(0, 60) },
+      { label: 'Subheading', value: dateLong + ' · ' + timeRange + ' · Serotonin Centers ' + loc + '. ' + hook },
+      { label: 'Fields', value: 'First name · Last name · Email · Mobile\nBringing a guest? How many? (number)\nWhat are you most interested in? (multi-select: ' + (rec.services || 'our services') + ')' },
+      { label: 'Submit button', value: 'Save My Spot' },
+      { label: 'Confirmation message', value: 'You’re on the list! ' + name + ' — ' + dateLong + ', ' + timeRange + ' at ' + ev.addr1 + ', ' + ev.cityStateZip + '. Add it to your calendar now' + (f.charity ? ', and know that a portion of the evening benefits ' + f.charity : '') + '. A little something extra will be waiting for you at check-in.' },
+      { label: 'SMS/email consent (required, separately checkable)', value: 'I agree to receive email and text updates about this event and related offers from Serotonin Centers ' + loc + '. Msg & data rates may apply. Reply STOP to opt out. Consent is not a condition of purchase.' }
+    ];
+    // ---- calendar ----
+    const rows = [];
+    const base = D.CAL.slice();
+    (D.CAL_OVERRIDES[rec.id] || []).forEach(o => base.push({ o1: o.o, o2: null, t: '★ ' + o.t }));
+    base.sort((a, b) => a.o1 - b.o1);
+    const fmtD = (off) => { if (!dt) return 'D' + (off >= 0 ? '+' + off : '−' + Math.abs(off)); const d2 = new Date(dt); d2.setDate(d2.getDate() + off); return WD[d2.getDay()].slice(0, 3) + ' ' + MO[d2.getMonth()].slice(0, 3) + ' ' + d2.getDate(); };
+    base.forEach((r, i) => {
+      const idx = (this.state.centerId || 'c') + '|' + rec.id + '|' + i + '|' + r.o1;
+      // Rows at D−56/−42 (lock the event, generate this kit) are done by definition once you're in here — default them checked.
+      const done = (idx in s.calDone) ? !!s.calDone[idx] : r.o1 <= -42;
+      rows.push({ idx, done, t: r.t, off: 'D' + (r.o1 >= 0 ? '+' + r.o1 : '−' + Math.abs(r.o1)) + (r.o2 != null ? ' → ' + (r.o2 >= 0 ? '+' + r.o2 : '−' + Math.abs(r.o2)) : ''),
+        date: fmtD(r.o1) + (r.o2 != null ? ' – ' + fmtD(r.o2) : ''), bg: r.o1 === 0 ? '#F6EDDC' : 'transparent', color: done ? '#9a948a' : '#141311' });
+    });
+    const compliance = D.COMPLIANCE.slice();
+    if (rec.compliance) compliance.unshift('⚠ THIS FORMAT: ' + rec.compliance);
+    return { ev, pf, offers, fzO, fzOs, fzOxs, fzMain, emails, sms, caption, captionFull: caption, fbFields, formFields, calRows: rows, compliance,
+      vendorLogos: ((this.state.vendorSel || {})[rec.id] || rec.vendors).map(v => 'uploads/vendors/' + v + '.png'), specific: D.LISTINGS_SPECIFIC[rec.id] || '' };
+  }
+  renderVals() {
+    const D = this.state.data, s = this.state;
+    const navItems = [
+      { no: '00', label: 'Pick your event', href: '#sec-00' }, { no: '01', label: 'Start here', href: '#sec-01' },
+      { no: '02', label: 'Marketing calendar', href: '#sec-02' }, { no: '03', label: 'The Print Shop', href: '#sec-03' },
+      { no: '04', label: 'The Social Club', href: '#sec-04' }, { no: '05', label: 'Facebook event', href: '#sec-05' },
+      { no: '06', label: 'Web form', href: '#sec-06' }, { no: '07', label: 'Emails', href: '#sec-07' },
+      { no: '08', label: 'SMS', href: '#sec-08' }, { no: '09', label: 'Raffle signs', href: '#sec-09' },
+      { no: '10', label: 'Get Listed Locally Checklist', href: '#sec-10' }
+    ];
+    const base = {
+      importSave: (e) => this.importRun(e),
+      navItems, version: D ? D.VERSION : 'Loading…', locs: D ? D.LOCATIONS : [], centerId: s.centerId, evId: s.evId,
+      hasEvent: false, hasCenter: !!this.center(), noCenter: !this.center(), pickerOpen: s.picker,
+      selectCenter: (e) => { const v = e.target.value; const key = (v || '_') + '|' + (this.state.evId || '_'); const qb = this.state.qrByCenter || {}, rb = this.state.rsvpByCenter || {}; const fields = this.state.evId ? Object.assign({}, this.state.fields, { rsvp: rb[key] || '' }) : this.state.fields; const qv = qb[key] || qb[v] || null; this.persist({ centerId: v, qrUpload: qv, fields }); this.setQrView(qv); },
+      selectEvent: (e) => this.pickEvent(e.target.value),
+      pickCard: (e) => { this.pickEvent(e.currentTarget.dataset.v); },
+      clearCenter: () => this.persist({ centerId: '' }),
+      stopProp: (e) => e.stopPropagation(),
+      openPicker: () => this.setState({ picker: true }),
+      closePicker: () => this.setState({ picker: false }),
+      galleryLocSuffix: this.center() ? ', ' + this.center().loc + '?' : '?'
+    };
+    if (!D) return Object.assign(base, { gallery: [], evOptions: [] });
+    // grouped event options
+    const cats = ['Signature Events', 'Member & Referral', 'SeroVitals360', 'Community & Flexible'];
+    const evOptions = [];
+    cats.forEach(cat => {
+      evOptions.push({ id: 'hdr-' + cat, label: '── ' + cat + ' ──', dis: true });
+      D.EVENTS.filter(e => e.cat === cat).forEach(e => evOptions.push({ id: e.id, label: e.id === 'custom' ? '+ ' + e.name : e.name, dis: false }));
+    });
+    const gallery = D.EVENTS.map(e => {
+      const other = !!s.evId && e.id !== s.evId;
+      return { id: e.id, name: e.name, month: e.month, hook: e.hook,
+        thumb: "url('uploads/stock/" + e.stock + ".png')",
+        border: e.id === s.evId ? '#B69141' : 'rgba(0,0,0,.14)', borderW: e.id === s.evId ? '2px' : '1px',
+        dim: other ? 'grayscale(1)' : 'none', op: other ? 0.4 : 1 };
+    });
+    const m = this.model();
+    if (!m) return Object.assign(base, { gallery, evOptions });
+    const f = s.fields;
+    const dt = this.parseDate();
+    const dateWarn = dt ? (dt - new Date()) / 86400000 < 42 : false;
+    const onField = (e) => {
+      const k = e.currentTarget.dataset.k;
+      const v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+      this.setState({ fields: Object.assign({}, this.state.fields, { [k]: v }) }, () => {
+        if (k === 'rsvp') { const rb = Object.assign({}, this.state.rsvpByCenter, { [this.ck()]: v }); this.persist({ rsvpByCenter: rb }); }
+      });
+    };
+    const rec = this.rec();
+    const sc = 0.55;
+    const cd = [{ key: 'cd3', domId: 'asset-cd3', label: '3 Days' }, { key: 'cd2', domId: 'asset-cd2', label: '2 Days' }, { key: 'cd1', domId: 'asset-cd1', label: 'Tomorrow' }].map(c => Object.assign(c, { fz: c.label.length > 6 ? 108 : 150 }));
+    const dlL = (k, txt) => s.dl === k ? '…' : txt;
+    // ---- 09 · Raffle signs ----
+    const raf = s.raf || this.rafDefault();
+    const rafLay = raf.layout || 'classic';
+    const rafMode = raf.mode || 'logo';
+    const rafLogoSrc = this.rafLogoUrl(raf.logo);
+    const rafHasLogo = rafMode === 'logo' && !!rafLogoSrc;
+    const rafPrizeTxt = (raf.prize || '').trim() || 'Your prize goes here';
+    const rafPl = rafPrizeTxt.length;
+    const rafFzPick = (a) => rafPl <= 16 ? a[0] : (rafPl <= 30 ? a[1] : (rafPl <= 48 ? a[2] : a[3]));
+    const rafNameTxt = (raf.name || '').trim();
+    const rafNl = rafNameTxt.length || 14;
+    const rafLogoBase = rafLay === 'rule' ? 78 : 92;
+    const rafLogoLib = ['alle', 'allergan-aesthetics', 'botox-cosmetic', 'btl', 'coolsculpting', 'cooltone', 'dysport', 'emsculpt-neo', 'hydrafacial', 'juvederm', 'lightstim', 'serotonin-nutraceuticals'];
+    const rafLibNames = { 'alle': 'Allē', 'allergan-aesthetics': 'Allergan Aesthetics', 'botox-cosmetic': 'BOTOX® Cosmetic', 'btl': 'BTL', 'coolsculpting': 'CoolSculpting®', 'cooltone': 'CoolTone®', 'dysport': 'Dysport®', 'emsculpt-neo': 'EMSCULPT NEO®', 'hydrafacial': 'HydraFacial®', 'juvederm': 'JUVÉDERM®', 'lightstim': 'LightStim (Red Light)', 'serotonin-nutraceuticals': 'Serotonin Nutraceuticals' };
+    const rafSel = (v) => ({ bd: raf.logo === v ? '#B69141' : 'rgba(0,0,0,.15)', op: raf.logo === v ? 1 : 0.4 });
+    const rafLogoOpts = rafLogoLib.map(v => {
+      const p = 'uploads/vendors/' + v + '.png';
+      return Object.assign({ v: p, src: p, t: rafLibNames[v] || v, own: false, id: '' }, rafSel(p));
+    }).concat((s.rafLogos || []).map(l => {
+      const v = 'L:' + l.id;
+      return Object.assign({ v, src: this.bUrl('lc.' + l.id, l.c), t: 'Your uploaded logo — the ✕ removes it everywhere', own: true, id: l.id }, rafSel(v));
+    }));
+    const rafN = Math.max(0, Math.min(2, +(raf.n != null ? raf.n : 1)));
+    const rafPhotos = [], rafPhotoCtl = [];
+    for (let i = 1; i <= 2; i++) {
+      const src = this.rafSrc(raf['p' + i]);
+      const x = raf['p' + i + 'x'] != null ? +raf['p' + i + 'x'] : 50;
+      const y = raf['p' + i + 'y'] != null ? +raf['p' + i + 'y'] : 50;
+      const z = raf['p' + i + 's'] != null ? +raf['p' + i + 's'] : 100;
+      if (i <= rafN) {
+        rafPhotos.push({ src, pos: x + '% ' + y + '%', tr: 'scale(' + (z / 100) + ')' });
+        rafPhotoCtl.push({ i: i, src: src, x: x, y: y, s: z, kx: 'p' + i + 'x', ky: 'p' + i + 'y', ks: 'p' + i + 's' });
+      }
+    }
+    const rafTile = (on) => ({ bd: on ? '#141311' : 'rgba(0,0,0,.22)', bg: on ? '#141311' : '#fff', fg: on ? '#fff' : '#141311' });
+    const rafBtnState = (on) => rafTile(on);
+    const rafSaved = (s.rafSigns || []).map(g => ({
+      id: g.id, prize: (g.prize || '').trim() || 'Untitled prize', thumb: this.bUrl('th.' + g.id, g.thumb || ''),
+      when: g.savedAt ? new Date(g.savedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '',
+      bd: g.id === raf.id ? '#B69141' : 'rgba(0,0,0,.14)'
+    }));
+    const rafLibBlack = (s.rafLogos || []).map(l => this.bUrl('lk.' + l.id, l.k));
+    const stripLogos = m.vendorLogos.concat((s.vendorUploads || {})[rec.id] || []).concat(rafLibBlack);
+
+    // Restore the center's GHL QR for this event (event-specific first, then center-wide) — survives reloads that skip pickEvent.
+    const qbF = s.qrByCenter || {}, qk = this.ck(), qFb = qbF[qk] || qbF[s.centerId] || null;
+    if (qFb && !s.qrUpload && this._qrKey !== qk) { this._qrKey = qk; setTimeout(() => { this.setState({ qrUpload: qFb }); this.setQrView(qFb); }, 0); }
+    return Object.assign(base, {
+      gallery, evOptions, hasEvent: true, ev: m.ev, pf: m.pf, f, offers: m.offers, fzO: m.fzO, fzOs: m.fzOs, fzOxs: m.fzOxs, fzMain: m.fzMain, chips: rec.chips, hasChips: rec.chips.length > 0,
+      dateWarn, noDate: !dt, calTitle: dt ? 'Counting down to ' + m.ev.dateShort : 'Your countdown, dated',
+      calRows: m.calRows, compliance: m.compliance,
+      onField,
+      onChip: (e) => this.setState({ fields: Object.assign({}, this.state.fields, { runName: e.currentTarget.dataset.v }) }),
+      resetOffer: (e) => { const k = e.currentTarget.dataset.k; const val = k === 'caption' ? null : rec[k]; this.setState({ fields: Object.assign({}, this.state.fields, { [k]: val }) }); },
+      toggleCal: (e) => { const idx = e.currentTarget.dataset.idx; const cd2 = Object.assign({}, this.state.calDone); const def = parseInt(idx.split('|')[3], 10) <= -42; const cur = (idx in cd2) ? !!cd2[idx] : def; cd2[idx] = !cur; this.persist({ calDone: cd2 }); },
+      onCopy: (e) => { const k = e.currentTarget.dataset.copy; const txt = this.copySrc(k); navigator.clipboard.writeText(txt).then(() => { this.setState({ copied: k }); clearTimeout(this._ct); this._ct = setTimeout(() => this.setState({ copied: '' }), 1600); }); },
+      onEdit: (e) => { const k = e.currentTarget.dataset.edit; const ed = Object.assign({}, this.state.editing); ed[k] = !ed[k]; if (ed[k] && this.state.edits[k] == null) { const em = m.emails.find(x => x.key === k); const sm = m.sms.find(x => x.key === k); this.setState({ edits: Object.assign({}, this.state.edits, { [k]: em ? em.body : (sm ? sm.text : '') }), editing: ed }); } else this.setState({ editing: ed }); },
+      onEditBody: (e) => this.setState({ edits: Object.assign({}, this.state.edits, { [e.currentTarget.dataset.edit]: e.target.value }) }),
+      onResetEdit: (e) => { const k = e.currentTarget.dataset.edit; const ed = Object.assign({}, this.state.edits); delete ed[k]; const eg = Object.assign({}, this.state.editing); delete eg[k]; this.setState({ edits: ed, editing: eg }); },
+      pickStock: (e) => { const file = e.currentTarget.dataset.v; this.setState({ photos: Object.assign({}, this.state.photos, { [rec.id]: 'uploads/stock/' + file + '.png' }), picker: false }); },
+      onUpload: (e) => { const file = e.target.files && e.target.files[0]; if (!file) return; e.target.value = ''; this.resizePhoto(file, (out) => this.setState({ photos: Object.assign({}, this.state.photos, { [rec.id]: out }) })); },
+      resetPhoto: () => { const p = Object.assign({}, this.state.photos); delete p[rec.id]; this.setState({ photos: p }); },
+      hasCustomPhoto: !!s.photos[rec.id],
+      exportSave: () => this.exportRun(), saveWarn: !!s.saveWarn,
+      dlCalendar: () => this.downloadCalendar(),
+      dlListings: () => this.downloadListings(),
+      dlLabelCal: '⬇ Download / print checklist (PDF)',
+      dlPng: (e) => this.download(e.currentTarget.dataset.asset, false),
+      dlPdf: (e) => this.download(e.currentTarget.dataset.asset, true),
+      dlLabelPopPng: dlL('poppng', '↓ PNG'), dlLabelPopPdf: dlL('poppdf', '↓ PDF'), dlLabelFlyerPng: dlL('flyerpng', '↓ PNG'), dlLabelFlyerPdf: dlL('flyerpdf', '↓ PDF'),
+      dlLabelIg: dlL('igpng', '↓ PNG'), dlLabelStory: dlL('storypng', '↓ PNG'), dlLabelFb: dlL('fbpng', '↓ PNG'), dlLabelCover: dlL('coverpng', '↓ PNG'), dlLabelFormhead: dlL('formheadpng', '↓ PNG'), dlLabelEmailhead: dlL('emailheadpng', '↓ PNG'),
+      countdown: cd,
+      emails: m.emails, sms: m.sms, smsTitle: 'Four texts, one segment each',
+      caption: m.caption, ghlToken: '{{contact.first_name}}',
+      copyLabelCaption: s.copied === 'caption' ? 'Copied ✓' : 'Copy caption',
+      copyLabelFbevent: s.copied === 'fbevent' ? 'Copied ✓' : 'Copy all',
+      copyLabelForm: s.copied === 'form' ? 'Copied ✓' : 'Copy all',
+      copyLabelAllsms: s.copied === 'allsms' ? 'Copied ✓' : 'Copy all four',
+      copyLabelAll: s.copied === 'all' ? 'Copied ✓' : 'Copy all text',
+      fbFields: m.fbFields, formFields: m.formFields,
+      listings: D.LISTINGS, specific: m.specific, hasSpecific: !!m.specific,
+      qrPrint: s.qrView ? "url('" + s.qrView + "')" : 'none', qrFlyer: s.qrView ? "url('" + s.qrView + "')" : 'none', qrSocial: s.qrView ? "url('" + s.qrView + "')" : 'none',
+      qrLabel: s.qrView ? '' : 'ADD GHL QR',
+      hasQrUpload: !!s.qrUpload,
+      qrLabelColor: s.qrUpload ? '#856C3B' : '#8a3419',
+      qrBtnBg: s.qrUpload ? '#fff' : '#141311', qrBtnFg: s.qrUpload ? '#141311' : '#fff',
+      qrSourceNote: s.qrUpload ? 'Your GHL-issued QR is on every printed asset. GHL tracks its scans straight to your form.' : 'This step is mandatory — nothing prints without it. Create the QR in GHL (it tracks scans to your form) and upload the PNG here; it drops onto the POP sign, flyer and story automatically.',
+      onQrUpload: (e) => { const inp = e.target; const file = inp.files && inp.files[0]; if (!file) return; const rd = new FileReader(); rd.onload = () => { const qb = Object.assign({}, this.state.qrByCenter, { [this.ck()]: rd.result }); this.persist({ qrUpload: rd.result, qrByCenter: qb }); this.setQrView(rd.result); inp.value = ''; }; rd.readAsDataURL(file); },
+      resetQrUpload: () => { const qb = Object.assign({}, this.state.qrByCenter); delete qb[this.ck()]; this.persist({ qrUpload: null, qrByCenter: qb }); this.setQrView(null); },
+      hasPartner: !!(f.partner && f.partnerName), partnerNames: f.partnerName,
+      invToggle: !!f.invOn, invUnavailable: false,
+      hasCharity: !!f.charity, charityName: f.charity,
+      hasCap: !!(f.capOn && f.cap), capN: f.cap,
+      photoPos: (f.focusX != null ? f.focusX : 50) + '% ' + (f.focusY != null ? f.focusY : 50) + '%',
+      vendorUploadThumbs: ((s.vendorUploads || {})[rec.id] || []).map((u, i) => ({ src: u, i })),
+      vendorOpts: ['alle', 'allergan-aesthetics', 'botox-cosmetic', 'btl', 'coolsculpting', 'cooltone', 'dysport', 'emsculpt-neo', 'hydrafacial', 'juvederm', 'lightstim', 'serotonin-nutraceuticals'].map(v => {
+        const cur = (s.vendorSel || {})[rec.id] || rec.vendors;
+        const onSel = cur.includes(v);
+        return { id: v, src: 'uploads/vendors/' + v + '.png', border: onSel ? '#B69141' : 'rgba(0,0,0,.15)', op: onSel ? 1 : 0.35 };
+      }),
+      toggleVendor: (e) => {
+        const v = e.currentTarget.dataset.v;
+        const cur = ((this.state.vendorSel || {})[rec.id] || rec.vendors).slice();
+        const i = cur.indexOf(v); if (i >= 0) cur.splice(i, 1); else cur.push(v);
+        this.setState({ vendorSel: Object.assign({}, this.state.vendorSel, { [rec.id]: cur }) });
+      },
+      onVendorUpload: (e) => {
+        const inp = e.target; const file = inp.files && inp.files[0]; if (!file) return;
+        if (file.type !== 'image/png' && file.type !== 'image/svg+xml') { alert('Transparent PNG or SVG only — a JPEG cannot have a transparent background and would print as a white box.'); inp.value = ''; return; }
+        // One-color treatment (§3.4.2): drop white background, alpha-mask everything else to solid black.
+        const raw = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          const sc0 = Math.min(1, 1200 / Math.max(img.naturalWidth || 600, img.naturalHeight || 300));
+          const w = Math.round((img.naturalWidth || 600) * sc0), h = Math.round((img.naturalHeight || 300) * sc0);
+          const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+          const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, w, h);
+          const d = cx.getImageData(0, 0, w, h), p = d.data;
+          for (let i = 0; i < p.length; i += 4) {
+            const lum = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
+            const t = Math.max(0, Math.min(1, (235 - lum) / 50));
+            p[i + 3] = Math.round(p[i + 3] * t); p[i] = 0; p[i + 1] = 0; p[i + 2] = 0;
+          }
+          cx.putImageData(d, 0, 0);
+          cv.toBlob(b => {
+            URL.revokeObjectURL(raw);
+            const url = URL.createObjectURL(b);
+            const vu = Object.assign({}, this.state.vendorUploads); vu[rec.id] = (vu[rec.id] || []).concat([url]);
+            this.setState({ vendorUploads: vu });
+          }, 'image/png');
+        };
+        img.src = raw; inp.value = '';
+      },
+      removeVendorLogo: (e) => {
+        const i = +e.currentTarget.dataset.i;
+        const vu = Object.assign({}, this.state.vendorUploads); vu[rec.id] = (vu[rec.id] || []).filter((_, j) => j !== i);
+        this.setState({ vendorUploads: vu });
+      },
+      invOn: !!f.invOn, invText: f.invText, invX: +f.invX, invY: +f.invY, invYF: +f.invY + 13, invS: +f.invS,
+      ctaIsBio: (f.socialCta || 'bio') === 'bio', ctaIsFb: f.socialCta === 'comments',
+      setCta: (e) => this.setState({ fields: Object.assign({}, this.state.fields, { socialCta: e.currentTarget.dataset.v }) }),
+      socialCtaShort: f.socialCta === 'comments' ? 'RSVP in comments' : 'RSVP in bio',
+      socialCtaLong: f.socialCta === 'comments' ? 'Link in comments to RSVP' : 'Link in bio to RSVP',
+      sInvOn: !!f.sInvOn, sInvText: f.sInvText, sInvX: +f.sInvX, sInvY: +f.sInvY,
+      sInvFzI: Math.round(10.8 * f.sInvS), sInvFzS: Math.round(11.5 * f.sInvS), sInvFzF: Math.round(7.2 * f.sInvS),
+      invFzF: Math.round(5.8 * f.invS), invFzI: Math.round(10.8 * f.invS), invFzS: Math.round(11.5 * f.invS), invFzSide: Math.round(4.4 * f.invS),
+      logosToggle: !!f.logosOn,
+      stripEmpty: !!f.logosOn && stripLogos.length === 0,
+      logosOn: !!f.logosOn && stripLogos.length > 0, logoColor: f.printFriendly && f.logoColor === 'White' ? 'Black' : f.logoColor,
+      logoFilter: (f.printFriendly ? 'Black' : f.logoColor) === 'White' ? 'invert(1)' : 'none',
+      vendorLogos: stripLogos, printFriendly: !!f.printFriendly,
+      ...(n => { const gap = n <= 4 ? 26 : n <= 8 ? 16 : 10; const avail = 420 - Math.max(0, n - 1) * gap; const w = n > 0 ? Math.min(n <= 4 ? 104 : n <= 8 ? 92 : 74, Math.floor(avail / n)) : 104; return { logoW: w, logoH: Math.min(n <= 4 ? 34 : n <= 8 ? 30 : 24, Math.max(12, Math.round(w * 0.42))), logoGap: gap }; })(stripLogos.length),
+      flyerBarMT: (f.logosOn && m.vendorLogos.length > 0) ? '0' : 'auto',
+      pw: Math.round(612 * sc), ph: Math.round(792 * sc), tScale: 'scale(' + sc + ')',
+      rafLayouts: [
+        Object.assign({ id: 'classic', label: 'Banner' }, rafTile(rafLay === 'classic')),
+        Object.assign({ id: 'rule', label: 'Editorial' }, rafTile(rafLay === 'rule'))
+      ],
+      rafIsClassic: rafLay !== 'rule', rafIsRule: rafLay === 'rule',
+      rafShowLogo: rafHasLogo, rafShowName: !rafHasLogo && !!rafNameTxt,
+      rafLogoSrc, rafLogoH: Math.round(rafLogoBase * (+(raf.logoS || 100)) / 100),
+      rafNameOut: rafNameTxt, rafNameFz: rafNl <= 14 ? 40 : (rafNl <= 26 ? 32 : 25),
+      rafSubOn: rafHasLogo && !!rafNameTxt, rafSub: rafNameTxt,
+      rafPrizeOut: rafPrizeTxt,
+      rafPrizeFz: rafFzPick([46, 38, 31, 26]), rafPrizeFzR: rafFzPick([58, 46, 36, 29]),
+      rafValShow: !!raf.valOn && !!(raf.value || '').trim(), rafValueOut: (raf.value || '').trim(),
+      rafPhotos, rafPhotoCtl,
+      rafModeIsLogo: rafMode === 'logo', rafLogoOpts, rafLogoS: +(raf.logoS || 100),
+      ...(o => ({ rafMLBd: o.bd, rafMLBg: o.bg, rafMLFg: o.fg }))(rafBtnState(rafMode === 'logo')),
+      ...(o => ({ rafMNBd: o.bd, rafMNBg: o.bg, rafMNFg: o.fg }))(rafBtnState(rafMode === 'name')),
+      rafNameIn: raf.name || '', rafPrizeIn: raf.prize || '', rafValueIn: raf.value || '', rafValOn: !!raf.valOn,
+      rafNamePh: rafMode === 'logo' ? 'Partner name under “Enter to Win” (optional)' : 'Type the business or partner name',
+      rafNOpts: [
+        Object.assign({ v: '0', label: 'None' }, rafTile(rafN === 0)),
+        Object.assign({ v: '1', label: 'One' }, rafTile(rafN === 1)),
+        Object.assign({ v: '2', label: 'Two' }, rafTile(rafN === 2))
+      ],
+      rafSavedList: rafSaved, rafNoneSaved: rafSaved.length === 0, rafWarn: !!s.rafWarn,
+      rafPdfLabel: s.dl === 'rafflepdf' ? 'Working…' : '⬇ Print / PDF',
+      rafPngLabel: s.dl === 'rafflepng' ? '…' : 'PNG',
+      rafSaveLabel: s.rafBusy ? 'Saving…' : (s.rafFlash ? 'Saved ✓' : (raf.id ? 'Update saved sign' : 'Save to my signs')),
+      setRafLayout: (e) => this.rafSet({ layout: e.currentTarget.dataset.v }),
+      setRafMode: (e) => this.rafSet({ mode: e.currentTarget.dataset.v }),
+      setRafN: (e) => this.rafSet({ n: +e.currentTarget.dataset.v }),
+      rafPickLogo: (e) => this.rafSet({ mode: 'logo', logo: e.currentTarget.dataset.v }),
+      rafDeleteLogo: (e) => {
+        e.stopPropagation();
+        const id = e.currentTarget.dataset.id;
+        const logos = (this.state.rafLogos || []).filter(l => l.id !== id);
+        const cur = this.state.raf || this.rafDefault();
+        const raf2 = cur.logo === 'L:' + id ? Object.assign({}, cur, { logo: '' }) : cur;
+        this.setState({ rafLogos: logos, raf: raf2 }, () => this.rafPersist());
+      },
+      rafField: (e) => {
+        const t = e.target, k = t.dataset.k;
+        this.rafSet({ [k]: t.type === 'checkbox' ? t.checked : t.value });
+      },
+      rafLogoUpload: (e) => { const inp = e.target, file = inp.files && inp.files[0]; if (file) this.rafAddLogo(file); inp.value = ''; },
+      rafPhotoUpload: (e) => { const inp = e.target, i = +inp.dataset.i, file = inp.files && inp.files[0]; if (file) this.rafAddPhoto(i, file); inp.value = ''; },
+      rafUseEventPhoto: (e) => { const i = +e.currentTarget.dataset.i; this.rafSet({ ['p' + i]: m.ev.emailPhoto }); },
+      rafClearPhoto: (e) => { const i = +e.currentTarget.dataset.i; this.rafSet({ ['p' + i]: '' }); },
+      rafSaveSign: () => this.rafSave(),
+      rafNew: () => this.setState({ raf: this.rafDefault() }, () => this.rafPersist()),
+      rafOpen: (e) => {
+        const id = e.currentTarget.dataset.i;
+        const g = (this.state.rafSigns || []).find(x => x.id === id);
+        if (!g) return;
+        const d = Object.assign({}, g); delete d.thumb; delete d.savedAt;
+        this.setState({ raf: d }, () => this.rafPersist());
+      },
+      rafDelete: (e) => {
+        const id = e.currentTarget.dataset.i;
+        const list = (this.state.rafSigns || []).filter(x => x.id !== id);
+        const raf2 = (this.state.raf || {}).id === id ? this.rafDefault() : this.state.raf;
+        this.setState({ rafSigns: list, raf: raf2, rafWarn: false }, () => this.rafPersist());
+      },
+      stockList: D.STOCK.map(st => ({ file: st, css: "url('uploads/stock/" + st + ".png')", border: ('uploads/stock/' + st + '.png') === s.photos[rec.id] ? '#B69141' : 'transparent' }))
+    });
+  }
+}
+</script>
+</body>
+</html>
