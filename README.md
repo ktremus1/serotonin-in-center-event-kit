@@ -8,7 +8,7 @@ Live site: https://serotonin-in-center-events.netlify.app · Netlify site `serot
 Assembled Dec 23, 2026, from the live production deploy (`6af1cbd3142baf03ae336cf9`, Nov 2026). The app has always been deployed straight to Netlify without Git.
 
 - It's a **static site**: no Netlify Functions, no build step and no database. Each user's choices are saved in their own browser (`localStorage`). `site/` is published exactly as-is.
-- **Missing photos:** `event-kit-data.js` lists 82 stock photos in `STOCK` (the photo picker), but only 20 exist on the live site, and all 20 events' default photos are among them. The other 62 picker thumbnails 404 in production. They were most likely dropped when the site was redeployed in Nov 2026. If someone finds the originals, add them to `site/uploads/stock/<name>.png`.
+- **Photos:** `event-kit-data.js` lists 82 stock photos for the picker. 20 were live; 47 more were recovered on Dec 23, 2026 from the original Claude Design project ("In-center event App") and deployed (`6b2c7c77`). **14 are still missing** (each over 4 MB): event-checkin-champagne, event-injector-consult, event-selfie-moment, injection-shot, injectable-consult, hydrafacial-closeup, hydrafacial-room, microneedling-room, emsculpt-patient, emsculpt-man-closeup, emsculpt-man-provider, coolsculpting-1, coolsculpting-2, redlight-face. They're in that design project under `uploads/stock/`; add them to `site/uploads/stock/`.
 
 ## Files
 | Path | What it is |
